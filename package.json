@@ -1,0 +1,32 @@
+{
+  "name": "codedaemon-capsules",
+  "version": "0.1.0",
+  "description": "Template Capsules for CodeDaemon (business and code work) and a validator for .codedaemon/capsules files.",
+  "private": true,
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "bin": {
+    "codedaemon-capsules": "bin/codedaemon-capsules.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "schema",
+    "capsules",
+    "examples"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node bin/codedaemon-capsules.mjs validate capsules",
+    "test": "node --test --test-concurrency=2 test/*.test.mjs",
+    "schema:refresh": "node scripts/refresh-schema.mjs",
+    "check:factory": "node scripts/check-against-factory.mjs",
+    "vocabulary:refresh": "node scripts/check-against-factory.mjs --write-vocabulary"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "yaml": "2.9.1"
+  }
+}
