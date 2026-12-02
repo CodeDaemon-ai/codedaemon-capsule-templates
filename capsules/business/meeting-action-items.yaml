@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Closed network; works from the transcript alone.
+contract: 1
+id: meeting-action-items
+version: 1.0.0
+name: Meeting action items
+summary: Turns a meeting transcript into decisions and action items, each with an owner and a due date, and nothing nobody said.
+kind: analyze
+family: ops-finance
+track: house
+task_types:
+  - action-items
+  - meeting-follow-up
+inputs:
+  - id: transcript
+    label: Transcript
+    type: text
+    description: the meeting's transcript or notes
+  - id: attendees
+    label: Attendees
+    type: list
+    required: false
+    description: names of the people in the meeting, so owners are spelled right
+  - id: default_due
+    label: Default due date
+    type: date
+    required: false
+    description: the due date for an action nobody dated
+environment:
+  executor: none
+  image: node
+  network: closed
+  timeout_minutes: 15
+workforce:
+  - id: analyst
+    kind: executor
+    does: finds each decision and action in the transcript with the line it came from
+    skills: [operator, analyst]
+    tier: economy
+  - id: writer
+    kind: executor
+    does: writes the follow-up note
+    skills: [operator, writer]
+    tier: economy
+  - id: checker
+    kind: verifier
+    does: checks each item against the transcript line it cites
+    skills: [operator, judge]
+    tier: standard
+steps:
+  - id: extract
+    role: analyst
+    label: Extract decisions and actions
+    does: lists the decisions and the actions in {{input.transcript}}, each with its owner from {{input.attendees}}, its due date and the line it came from
+    model: claude-haiku-5-5
+    spawn: false
+  - id: write
+    role: writer
+    label: Write the follow-up
+    does: writes the follow-up with decisions first, then actions as a checklist with owner and due date
+    model: claude-haiku-5-5
+  - id: check
+    role: checker
+    does: checks every item cites a transcript line that says it
+gates:
+  - id: checklist
+    type: deterministic
+    proves: the actions are a checklist
+    check:
+      kind: matches
+      value: "^- \\[ \\] \\S.+"
+      flags: m
+  - id: grounded
+    type: rubric
+    proves: nothing in the note was not said in the meeting
+    criteria:
+      - every decision and action cites a transcript line
+      - every action has one owner and a due date
+    threshold: 0.9
+    retry: { max: 2, then: person }
+output:
+  artifact: document
+  destination: inbox
+  evidence: [sources]
+  done_when: a follow-up note in the Inbox ready to send to the attendees
+estimate:
+  credits: { min: 1, typical: 2, max: 5 }
+  minutes: { min: 1, typical: 3, max: 10 }
+metrics:
+  - id: decision-speed
+    direction: up
+tags: [meetings, follow-up]

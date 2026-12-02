@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Closed network: the copy comes only from what the run is given.
+contract: 1
+id: landing-hero-copy
+version: 1.0.0
+name: Landing page hero copy
+summary: Writes the hero of a landing page (headline, subheadline, call to action) in three variants for one audience, with a checked outline first.
+kind: draft
+family: gtm
+track: gtm
+task_types:
+  - hero-copy
+inputs:
+  - id: product
+    label: Product
+    type: text
+    description: what the product does and for whom
+  - id: audience
+    label: Audience
+    type: text
+    description: the reader of the page and what they want
+  - id: action
+    label: Primary action
+    type: string
+    description: the one thing the reader should do (sign up, book a demo …)
+  - id: proof
+    label: Proof points
+    type: list
+    required: false
+    description: facts the copy may claim
+environment:
+  executor: none
+  image: node
+  network: closed
+  timeout_minutes: 20
+workforce:
+  - id: strategist
+    kind: planner
+    does: picks the angle and outlines the three variants
+    skills: [operator, strategist]
+    tier: standard
+  - id: writer
+    kind: executor
+    does: writes the three variants from the outline
+    skills: [operator, writer]
+    tier: frontier
+  - id: editor
+    kind: verifier
+    does: checks the claims and that each variant has one action
+    skills: [operator, editor]
+    tier: standard
+steps:
+  - id: outline
+    role: strategist
+    label: Outline three angles
+    does: names three angles for {{input.audience}} and the promise each makes toward {{input.action}}
+    model: claude-haiku-5-5
+    spawn: false
+  - id: write
+    role: writer
+    label: Write three variants
+    does: writes headline, subheadline and call to action for each angle
+    spawn: false
+  - id: edit
+    role: editor
+    does: removes any claim not in {{input.proof}} and tightens each variant
+gates:
+  - id: angles
+    type: rubric
+    after: outline
+    proves: the three angles differ and each speaks to the audience
+    criteria:
+      - three angles that a reader would tell apart
+      - each angle names a benefit the audience wants
+    threshold: 0.75
+    retry: { max: 1, then: stop }
+  - id: length
+    type: deterministic
+    proves: the hero stays short
+    check:
+      kind: max-words
+      value: 120
+  - id: true-and-clear
+    type: rubric
+    proves: the copy is true and clear
+    criteria:
+      - claims all in the proof points
+      - one action per variant
+      - reads in under ten seconds
+    threshold: 0.85
+    retry: { max: 2, then: person }
+output:
+  artifact: document
+  destination: artifacts
+  evidence: [scores]
+  done_when: three hero variants with their angle, ready for a person to pick one
+approvals:
+  - at: before-publish
+    why: copy goes live only when a person picks a variant
+    human_required: true
+estimate:
+  credits: { min: 1, typical: 4, max: 12 }
+  minutes: { min: 3, typical: 6, max: 20 }
+metrics:
+  - id: conversion-rate
+    direction: up
+tags: [copy, landing]

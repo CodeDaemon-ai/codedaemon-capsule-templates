@@ -1,0 +1,86 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. A check, not a change: it measures a branch against the project's performance budget and leaves a
+# verdict on the issue. {{project.build}} and {{project.bench}} are commands the project declares; bench prints one
+# "Budget: pass" or "Budget: fail" line with the numbers.
+contract: 1
+id: performance-budget-check
+version: 1.0.0
+name: Performance budget check
+summary: Builds a branch, measures bundle size and the benchmark against the project's budget, and leaves a pass or fail verdict with the numbers.
+kind: check
+family: qa
+track: tech
+task_types:
+  - perf-budget
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository to measure
+  - id: ref
+    label: Branch or commit
+    type: string
+    description: what to measure
+  - id: budget
+    label: Budget
+    type: text
+    required: false
+    description: the limits, if the project does not keep them in its repository
+environment:
+  executor: short
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+  timeout_minutes: 30
+workforce:
+  - id: runner
+    kind: executor
+    does: builds the ref, runs the benchmark and records each number against its limit
+    skills: [operator, qa]
+    tier: economy
+  - id: judge
+    kind: verifier
+    does: compares each number with the budget and with the base branch
+    skills: [operator, judge]
+    tier: standard
+steps:
+  - id: measure
+    role: runner
+    label: Build and measure
+    does: builds {{input.ref}}, runs the benchmark and records bundle size and timings against {{input.budget}}
+    model: claude-haiku-5-5
+    network:
+      allow: [registry.npmjs.org]
+  - id: judge
+    role: judge
+    does: states pass or fail per limit, with the number, the limit and the base branch's number
+gates:
+  - id: build
+    type: deterministic
+    proves: the ref builds
+    run: "{{project.build}}"
+  - id: bench
+    type: deterministic
+    proves: the benchmark ran and is within budget
+    run: "{{project.bench}}"
+  - id: verdict-line
+    type: deterministic
+    proves: the verdict states pass or fail
+    check:
+      kind: matches
+      value: "Budget: (pass|fail)"
+output:
+  artifact: verdict
+  destination: issue
+  evidence: [test-report, before-after]
+  done_when: a verdict on the issue with each number, its limit and the base branch's number
+estimate:
+  credits: { min: 2, typical: 6, max: 20 }
+  minutes: { min: 3, typical: 8, max: 30 }
+metrics:
+  - id: latency
+    direction: down
+tags: [code, performance, check]

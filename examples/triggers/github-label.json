@@ -1,0 +1,19 @@
+{
+  "name": "Bug label starts a regression-test fix",
+  "venture": "my-project",
+  "capsule": "bug-fix-regression-test@1.0.0",
+  "kind": "github",
+  "config": {
+    "event": "label",
+    "repo": "my-org/my-app",
+    "label": "codedaemon:fix",
+    "on": "issue",
+    "map": {
+      "issue": "item.url",
+      "repo": "repo",
+      "repro": "item.body"
+    }
+  },
+  "inputs": {},
+  "maxPerHour": 10
+}

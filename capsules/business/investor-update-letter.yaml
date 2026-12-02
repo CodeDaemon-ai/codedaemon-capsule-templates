@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Nested: its first step runs weekly-metrics-posthog for the month's last week, so copy that file too.
+# Runtime: docx (pinned) is installed in the box so the letter is also left as a Word file.
+contract: 1
+id: investor-update-letter
+version: 1.0.0
+name: Investor update letter
+summary: Drafts the monthly investor update from the month's metrics, highlights, lowlights and asks, in the house format.
+kind: draft
+family: ops-finance
+track: house
+task_types:
+  - investor-letter
+  - monthly-update
+inputs:
+  - id: month_end
+    label: Month end
+    type: date
+    description: the last day of the month reported
+  - id: highlights
+    label: Highlights and lowlights
+    type: text
+    description: what went well and what did not, in the founders' words
+  - id: asks
+    label: Asks
+    type: list
+    required: false
+    description: introductions, hires or help the letter asks for
+environment:
+  executor: compute
+  image: node
+  network: closed
+  timeout_minutes: 45
+workforce:
+  - id: writer
+    kind: executor
+    does: writes the letter from the metrics report and the founders' notes
+    skills: [operator, writer, finance]
+    tier: frontier
+  - id: editor
+    kind: verifier
+    does: checks every number is in the metrics report and the tone is plain
+    skills: [operator, editor]
+    tier: standard
+steps:
+  - id: metrics
+    capsule: weekly-metrics-posthog@1.0.0
+    label: Report the month's metrics
+    does: runs the weekly metrics report for the week ending on the month end, for leadership
+    with:
+      week_ending: input.month_end
+    outputs:
+      - name: metrics-report
+        type: document
+  - id: write
+    role: writer
+    label: Write the letter
+    does: writes the update with sections for metrics, highlights, lowlights and asks, from the metrics report and {{input.highlights}}
+    inputs: [input.highlights, metrics-report]
+    model: claude-sonnet-5-5
+    mcp: []
+    spawn: false
+  - id: edit
+    role: editor
+    does: checks each number against the metrics report and cuts anything investors cannot act on
+gates:
+  - id: format
+    type: deterministic
+    proves: the letter keeps the house sections
+    check:
+      kind: sections
+      value: [Metrics, Highlights, Lowlights, Asks]
+  - id: honest
+    type: rubric
+    proves: the letter is accurate and plain
+    criteria:
+      - every number is in the metrics report
+      - lowlights are stated as plainly as highlights
+      - each ask is specific enough to act on
+    threshold: 0.85
+    retry: { max: 2, then: person }
+    feedback: [verdict, prior-output]
+output:
+  artifact: document
+  destination: artifacts
+  evidence: [query, scores]
+  done_when: a letter the CEO can send after one read, every number traceable to the metrics report
+approvals:
+  - at: before-publish
+    why: "CEO: the letter goes to investors only after the CEO reads it"
+    human_required: true
+estimate:
+  credits: { min: 8, typical: 18, max: 45 }
+  minutes: { min: 10, typical: 25, max: 45 }
+metrics:
+  - id: decision-speed
+    direction: up
+tags: [investors, nested, runtime]
+runtime:
+  packages:
+    npm: [docx@9.0.2]

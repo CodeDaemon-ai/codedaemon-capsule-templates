@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Red first: the regression test must fail on the base branch before the fix is written.
+# Gates run the project's own commands ({{project.test}}, {{project.lint}}, {{project.typecheck}}), so declare them on
+# the project. The allowlist is for an npm project; replace the registry for another stack.
+contract: 1
+id: bug-fix-regression-test
+version: 1.0.0
+name: Bug fix with a regression test
+summary: Reproduces a reported bug as a failing test, makes the smallest fix that turns it green, and proves the test fails without the fix.
+kind: build
+family: engineering
+track: tech
+task_types:
+  - bug-repro-fix
+inputs:
+  - id: issue
+    label: Issue
+    type: issue
+    description: the bug report this run is under
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository the fix lands in
+  - id: repro
+    label: Reproduction
+    type: text
+    required: false
+    description: steps, a failing command or a stack trace, if the issue lacks them
+environment:
+  executor: code
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+    - github.com
+  timeout_minutes: 60
+workforce:
+  - id: architect
+    kind: planner
+    does: finds the cause and names the test that would have caught it
+    skills: [operator, architect]
+    tier: frontier
+  - id: builder
+    kind: executor
+    does: writes the failing test, then the smallest fix
+    skills: [operator, builder]
+    tier: frontier
+  - id: critic
+    kind: verifier
+    does: checks the test fails without the fix and the fix addresses the cause
+    skills: [operator, critic]
+    tier: frontier
+steps:
+  - id: diagnose
+    role: architect
+    label: Find the cause
+    does: reads {{input.issue}}, {{input.repro}} and the code path; names the cause and the test that would catch it
+    model: claude-opus-5-5
+    network:
+      allow: [github.com]
+  - id: red
+    role: builder
+    label: Write the failing test
+    does: writes the regression test and shows it failing on the base branch
+  - id: green
+    role: builder
+    label: Make the smallest fix
+    does: makes the smallest change that turns the test green without touching unrelated code
+  - id: review
+    role: critic
+    does: checks the test fails on base, passes on the branch, and the fix addresses the cause
+gates:
+  - id: plan-names-test
+    type: rubric
+    after: diagnose
+    proves: the diagnosis names a cause and a test that would catch it
+    criteria:
+      - the cause is a line or a condition in the code, not a symptom
+      - the test named would fail today and pass after the fix
+    threshold: 0.8
+    retry: { max: 1, then: person }
+  - id: tests
+    type: deterministic
+    proves: the project's tests pass
+    run: "{{project.test}}"
+    retry: { max: 3, then: person }
+    feedback: [verdict, prior-output, earlier-findings]
+  - id: lint
+    type: deterministic
+    proves: lint and types are clean
+    run: "{{project.lint}} && {{project.typecheck}}"
+  - id: cause
+    type: rubric
+    proves: the fix addresses the cause, not the symptom
+    criteria:
+      - the regression test fails on base and passes on the branch
+      - the change is limited to the cause
+    threshold: 0.85
+    retry: { max: 2, then: person }
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report, before-after]
+  done_when: a pull request whose regression test failed before the fix and passes after
+approvals:
+  - at: before-merge
+    why: the project's merge policy decides
+estimate:
+  credits: { min: 20, typical: 60, max: 200 }
+  minutes: { min: 10, typical: 25, max: 60 }
+metrics:
+  - id: error-rate
+    direction: down
+  - id: change-failure-rate
+    direction: down
+tags: [code, regression-test]

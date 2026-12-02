@@ -1,0 +1,94 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Raises coverage of one path with tests that assert behaviour, never by excluding files.
+# {{project.coverage}} is a command the project declares that exits non-zero under its threshold.
+contract: 1
+id: coverage-raise
+version: 1.0.0
+name: Raise test coverage
+summary: Adds tests to one path until its coverage reaches the target, testing behaviour (not lines) and changing no production code.
+kind: build
+family: qa
+track: tech
+task_types:
+  - coverage-raise
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository to test
+  - id: path
+    label: Path
+    type: string
+    description: the directory or file whose coverage is raised
+  - id: target
+    label: Target coverage
+    type: number
+    description: the line coverage to reach on that path, in percent
+environment:
+  executor: code
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+  timeout_minutes: 60
+workforce:
+  - id: tester
+    kind: executor
+    does: finds the untested behaviour and writes tests for it
+    skills: [operator, qa, builder]
+    tier: standard
+  - id: reviewer
+    kind: verifier
+    does: checks the tests assert behaviour and production code is untouched
+    skills: [operator, critic]
+    tier: standard
+steps:
+  - id: map
+    role: tester
+    label: Map the untested behaviour
+    does: runs coverage on {{input.path}} and lists the untested branches by the behaviour they carry
+    model: claude-haiku-5-5
+  - id: write
+    role: tester
+    label: Write the tests
+    does: writes tests for the listed behaviour until {{input.path}} reaches {{input.target}} percent
+  - id: review
+    role: reviewer
+    does: checks every new test asserts an outcome and no production file changed
+gates:
+  - id: tests
+    type: deterministic
+    proves: every test passes
+    run: "{{project.test}}"
+  - id: coverage
+    type: deterministic
+    proves: the path reaches the target coverage
+    run: "{{project.coverage}}"
+    retry: { max: 3, then: person }
+    feedback: [verdict, prior-output, earlier-findings]
+  - id: meaningful
+    type: rubric
+    proves: the tests protect behaviour
+    criteria:
+      - every new test asserts an outcome, not only that code ran
+      - no production file changed and no file was excluded from coverage
+    threshold: 0.85
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report, before-after]
+  done_when: a pull request of tests only that brings the path to the target coverage
+approvals:
+  - at: before-merge
+    why: the project's merge policy decides
+estimate:
+  credits: { min: 10, typical: 40, max: 150 }
+  minutes: { min: 10, typical: 30, max: 60 }
+metrics:
+  - id: test-coverage
+    direction: up
+  - id: change-failure-rate
+    direction: down
+tags: [code, tests]

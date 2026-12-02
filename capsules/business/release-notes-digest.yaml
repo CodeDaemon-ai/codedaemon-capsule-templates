@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Reads merged pull requests between two refs and writes customer-facing notes (not a changelog).
+contract: 1
+id: release-notes-digest
+version: 1.0.0
+name: Customer release notes
+summary: Turns the pull requests merged between two refs into release notes a customer reads, grouped by what they can now do.
+kind: draft
+family: content
+track: tech
+task_types:
+  - customer-release-notes
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository the release is cut from
+  - id: from_ref
+    label: From
+    type: string
+    description: the previous release's tag or commit
+  - id: to_ref
+    label: To
+    type: string
+    description: this release's tag or commit
+  - id: audience
+    label: Audience
+    type: enum
+    required: false
+    options: [customers, developers, internal]
+    description: customers when left out
+environment:
+  executor: short
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - github.com
+    - api.github.com
+  timeout_minutes: 20
+workforce:
+  - id: reader
+    kind: executor
+    does: lists the merged pull requests and what each changes for a user
+    skills: [operator, researcher]
+    tier: economy
+  - id: writer
+    kind: executor
+    does: writes the notes grouped by what users can now do
+    skills: [operator, writer]
+    tier: standard
+  - id: editor
+    kind: verifier
+    does: checks each note links its pull request and breaking changes have upgrade steps
+    skills: [operator, editor]
+    tier: standard
+steps:
+  - id: collect
+    role: reader
+    label: List the merged changes
+    does: lists the pull requests merged between {{input.from_ref}} and {{input.to_ref}} in {{input.repo}}, with what each changes for a user
+    model: claude-haiku-5-5
+    network:
+      allow: [api.github.com]
+    leases: [github]
+    spawn: false
+  - id: write
+    role: writer
+    label: Write the notes
+    does: writes highlights, improvements, fixes and breaking changes for {{input.audience}}; each line links its pull request
+    leases: []
+    mcp: []
+  - id: edit
+    role: editor
+    does: checks every line has its link and every breaking change has upgrade steps
+gates:
+  - id: cited
+    type: sources
+    proves: every note cites the pull request it comes from
+  - id: sections
+    type: deterministic
+    proves: the notes keep the release sections
+    check:
+      kind: sections
+      value: [Highlights, Improvements, Fixes, Breaking changes]
+  - id: upgradable
+    type: rubric
+    proves: a customer understands what changed and can upgrade
+    criteria:
+      - written in the user's words, not the code's
+      - breaking changes have upgrade steps
+      - nothing internal is exposed
+    threshold: 0.85
+    retry: { max: 1, then: person }
+output:
+  artifact: document
+  destination: artifacts
+  evidence: [sources]
+  done_when: release notes ready to post, every line linked to its pull request
+approvals:
+  - at: before-publish
+    why: the release owner accepts the notes before they are posted
+    human_required: true
+estimate:
+  credits: { min: 1, typical: 4, max: 10 }
+  minutes: { min: 3, typical: 8, max: 20 }
+metrics:
+  - id: docs-coverage
+    direction: up
+tags: [release, content]

@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Before you copy it: add your competitors' own domains to environment.allow and to the gather
+# step's network.allow (a step only narrows what the Capsule allows).
+contract: 1
+id: competitor-brief
+version: 1.0.0
+name: Competitor brief
+summary: Reads public sources about one competitor and writes a sourced brief on positioning, pricing and gaps against your product.
+kind: research
+family: product
+track: gtm
+task_types:
+  - competitor-brief
+inputs:
+  - id: competitor
+    label: Competitor
+    type: string
+    description: the competitor's name, as buyers know it
+  - id: our_product
+    label: Our product
+    type: text
+    description: what you sell and to whom, in a paragraph
+  - id: focus
+    label: Focus
+    type: enum
+    required: false
+    options: [positioning, pricing, features, all]
+    description: what the brief goes deep on; all when left out
+environment:
+  executor: none
+  image: node
+  network: allowlist
+  allow:
+    - g2.com
+    - capterra.com
+    - producthunt.com
+    - news.ycombinator.com
+    - github.com
+  timeout_minutes: 30
+workforce:
+  - id: researcher
+    kind: executor
+    does: reads public pages about the competitor and notes each claim with its source
+    skills: [operator, researcher]
+    tier: standard
+  - id: writer
+    kind: executor
+    does: turns the notes into a brief against our product
+    skills: [operator, writer, strategist]
+    tier: frontier
+  - id: reviewer
+    kind: verifier
+    does: checks every claim has a source the run read and the comparison is fair
+    skills: [operator, critic]
+    tier: standard
+steps:
+  - id: gather
+    role: researcher
+    label: Gather public sources
+    does: reads review sites, launch posts and public repositories about {{input.competitor}}; notes each claim with its URL
+    model: claude-haiku-5-5
+    network:
+      allow: [g2.com, capterra.com, producthunt.com, news.ycombinator.com]
+    mcp: []
+    spawn: false
+  - id: write
+    role: writer
+    label: Write the brief
+    does: writes the brief on {{input.competitor}} against {{input.our_product}}; positioning, pricing, strengths, gaps and where we win
+    mcp: []
+    spawn: false
+  - id: review
+    role: reviewer
+    does: checks each claim against its source and flags any comparison that is not fair
+gates:
+  - id: sourced
+    type: sources
+    proves: every claim cites a source the run read
+  - id: fair
+    type: rubric
+    proves: the brief is fair, specific and useful to a seller
+    criteria:
+      - every claim about the competitor has a source
+      - strengths are stated as plainly as gaps
+      - says where we win and where we lose, with a reason each
+    threshold: 0.8
+    retry: { max: 2, then: person }
+    feedback: [verdict, prior-output, earlier-findings]
+output:
+  artifact: brief
+  destination: artifacts
+  evidence: [sources]
+  done_when: a brief on one competitor where every claim links to the page it came from
+estimate:
+  credits: { min: 3, typical: 8, max: 20 }
+  minutes: { min: 5, typical: 12, max: 30 }
+metrics:
+  - id: win-rate
+    direction: up
+tags: [research, competitive]

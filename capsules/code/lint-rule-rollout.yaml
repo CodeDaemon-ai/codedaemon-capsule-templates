@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Turns on one lint rule as an error and fixes every violation, without disabling it inline.
+contract: 1
+id: lint-rule-rollout
+version: 1.0.0
+name: Lint rule rollout
+summary: Enables one lint rule as an error across the repository and fixes every violation it reports, with no inline disables.
+kind: build
+family: engineering
+track: tech
+task_types:
+  - lint-rule-rollout
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository to change
+  - id: rule
+    label: Rule
+    type: string
+    description: the rule's name as the linter's config names it
+environment:
+  executor: code
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+  timeout_minutes: 60
+workforce:
+  - id: builder
+    kind: executor
+    does: enables the rule and fixes each violation by hand where the autofix cannot
+    skills: [operator, builder]
+    tier: economy
+  - id: reviewer
+    kind: verifier
+    does: checks the fixes change no behaviour and no violation was silenced
+    skills: [operator, critic]
+    tier: standard
+steps:
+  - id: enable
+    role: builder
+    label: Enable the rule and count
+    does: sets {{input.rule}} to error in the linter's config and lists the violations by file
+    model: claude-haiku-5-5
+  - id: fix
+    role: builder
+    label: Fix every violation
+    does: fixes each violation, autofix first, by hand for the rest
+  - id: review
+    role: reviewer
+    does: checks no inline disable was added and each manual fix keeps behaviour
+gates:
+  - id: lint
+    type: deterministic
+    proves: lint passes with the rule on
+    run: "{{project.lint}}"
+    retry: { max: 3, then: person }
+  - id: tests
+    type: deterministic
+    proves: the project's tests pass
+    run: "{{project.test}}"
+  - id: behaviour-kept
+    type: rubric
+    proves: the fixes change no behaviour
+    criteria:
+      - each manual fix is a refactor, not a change of logic
+      - no inline disable (eslint-disable, noqa …) was added
+      - the rule is an error, not a warning
+    threshold: 0.85
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report]
+  done_when: a pull request with the rule on as an error and zero violations
+approvals:
+  - at: before-merge
+    why: the project's merge policy decides
+estimate:
+  credits: { min: 5, typical: 20, max: 100 }
+  minutes: { min: 5, typical: 20, max: 60 }
+metrics:
+  - id: tech-debt
+    direction: down
+tags: [code, lint]

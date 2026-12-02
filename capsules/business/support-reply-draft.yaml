@@ -1,0 +1,102 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. The reply is a draft in the Inbox: a person sends it from your help desk.
+# Allowlist: replace docs.example.com with your own help center's domain.
+contract: 1
+id: support-reply-draft
+version: 1.0.0
+name: Support reply draft
+summary: Reads a support ticket and your help center, and drafts a reply that answers it, links the right article and never promises what policy does not allow.
+kind: draft
+family: customer-success
+track: house
+task_types:
+  - support-reply
+inputs:
+  - id: ticket
+    label: Ticket
+    type: text
+    description: the customer's message and the thread so far
+  - id: tone
+    label: Tone
+    type: enum
+    required: false
+    options: [warm, neutral, formal]
+    description: warm when left out
+  - id: policy
+    label: Policy notes
+    type: text
+    required: false
+    description: what agents may and may not offer (refunds, credits, timelines)
+environment:
+  executor: none
+  image: node
+  network: allowlist
+  allow:
+    - docs.example.com
+  timeout_minutes: 15
+workforce:
+  - id: agent
+    kind: executor
+    does: finds the answer in the help center and drafts the reply
+    skills: [operator, support, writer]
+    tier: standard
+  - id: lead
+    kind: verifier
+    does: checks the answer is right, the tone fits and nothing breaks policy
+    skills: [operator, guardian]
+    tier: standard
+steps:
+  - id: find
+    role: agent
+    label: Find the answer
+    does: reads {{input.ticket}} and finds the help-center articles that answer it
+    model: claude-haiku-5-5
+    network:
+      allow: [docs.example.com]
+    spawn: false
+  - id: draft
+    role: agent
+    label: Draft the reply
+    does: drafts a reply in a {{input.tone}} tone that answers the question first and links the article
+    mcp: []
+    spawn: false
+  - id: check
+    role: lead
+    does: checks the reply against the article and {{input.policy}}
+gates:
+  - id: short
+    type: deterministic
+    proves: the reply is short enough to read on a phone
+    check:
+      kind: max-words
+      value: 220
+  - id: no-promises
+    type: deterministic
+    proves: the reply makes no guarantee policy does not cover
+    check:
+      kind: must-not-include
+      value: guarantee
+      flags: i
+  - id: right
+    type: rubric
+    proves: the reply answers the ticket correctly and within policy
+    criteria:
+      - answers the question asked in the first two sentences
+      - links an article that exists and fits
+      - offers nothing the policy notes do not allow
+    threshold: 0.85
+    retry: { max: 2, then: person }
+output:
+  artifact: message-draft
+  destination: inbox
+  evidence: [sources]
+  done_when: a reply draft in the Inbox, with the article it relies on, for a person to send
+estimate:
+  credits: { min: 1, typical: 2, max: 6 }
+  minutes: { min: 1, typical: 3, max: 10 }
+metrics:
+  - id: time-to-resolution
+    direction: down
+  - id: ticket-deflection
+    direction: up
+tags: [support, reply]

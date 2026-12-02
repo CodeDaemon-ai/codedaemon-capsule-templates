@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Takes a ticket export (CSV or XLSX) as a file input. Runtime: csvkit and xlsx2csv (pinned) are
+# installed in the box to read it. Closed network: the export is all it reads.
+contract: 1
+id: faq-from-tickets
+version: 1.0.0
+name: FAQ from support tickets
+summary: Clusters a period's support tickets by question and drafts FAQ entries for the questions asked most, with the ticket count behind each.
+kind: analyze
+family: customer-success
+track: house
+task_types:
+  - faq-from-tickets
+inputs:
+  - id: export
+    label: Ticket export
+    type: file
+    description: the help desk's export of the period's tickets (CSV or XLSX)
+  - id: period
+    label: Period
+    type: string
+    description: the period the export covers, as people say it (October 2026)
+  - id: top
+    label: Questions to answer
+    type: number
+    required: false
+    description: how many of the most asked questions get an entry; 10 when left out
+environment:
+  executor: compute
+  image: python-data
+  network: closed
+  timeout_minutes: 40
+workforce:
+  - id: analyst
+    kind: executor
+    does: reads the export and clusters tickets by the question they ask
+    skills: [operator, analyst]
+    tier: standard
+  - id: writer
+    kind: executor
+    does: drafts one FAQ entry per cluster
+    skills: [operator, support, writer]
+    tier: standard
+  - id: lead
+    kind: verifier
+    does: checks the counts and that each answer is one the team gives today
+    skills: [operator, critic]
+    tier: standard
+steps:
+  - id: cluster
+    role: analyst
+    label: Cluster the tickets
+    does: converts {{input.export}} to CSV, groups tickets by the question they ask and counts each group
+    model: claude-haiku-5-5
+    spawn: false
+  - id: write
+    role: writer
+    label: Draft the FAQ entries
+    does: drafts a question and a short answer for each of the {{input.top}} largest groups, with the ticket count
+  - id: review
+    role: lead
+    does: re-counts a sample of each group and checks each answer is current
+gates:
+  - id: counted
+    type: rubric
+    proves: the clusters and counts hold
+    criteria:
+      - each entry states its ticket count
+      - a sample of each cluster asks the same question
+      - answers say nothing the tickets' resolutions do not
+    threshold: 0.85
+    retry: { max: 2, then: person }
+output:
+  artifact: document
+  destination: artifacts
+  evidence: [query, scores]
+  done_when: FAQ entries ranked by ticket count, ready for the help center
+approvals:
+  - at: before-publish
+    why: the support lead approves entries before they go on the help center
+    human_required: true
+estimate:
+  credits: { min: 3, typical: 8, max: 20 }
+  minutes: { min: 5, typical: 12, max: 40 }
+metrics:
+  - id: ticket-deflection
+    direction: up
+  - id: time-to-resolution
+    direction: down
+tags: [support, faq, runtime]
+runtime:
+  tools: [csvkit, xlsx2csv]

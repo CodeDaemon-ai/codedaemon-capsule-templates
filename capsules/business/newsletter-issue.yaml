@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Fan-out: two curators pick items side by side (product news and industry links), a join merges
+# them, then the issue is written. Closed network: links come from the inputs, nothing is browsed.
+contract: 1
+id: newsletter-issue
+version: 1.0.0
+name: Newsletter issue
+summary: Writes one issue of a company newsletter from the month's product updates and a list of industry links, picked side by side and merged.
+kind: draft
+family: content
+track: gtm
+task_types:
+  - newsletter
+inputs:
+  - id: updates
+    label: Product updates
+    type: text
+    description: what shipped this period, in any form (changelog, notes)
+  - id: links
+    label: Industry links
+    type: list
+    description: links worth sharing, with a line on each
+  - id: audience
+    label: Audience
+    type: text
+    required: false
+    description: who reads the newsletter; customers when left out
+environment:
+  executor: none
+  image: node
+  network: closed
+  timeout_minutes: 30
+workforce:
+  - id: editor
+    kind: planner
+    does: sets the issue's theme and merges the picks into one running order
+    skills: [operator, editor]
+    tier: standard
+  - id: curator
+    kind: executor
+    does: picks the items worth a reader's time and says why each matters
+    skills: [operator, writer]
+    tier: economy
+  - id: writer
+    kind: executor
+    does: writes the issue from the running order
+    skills: [operator, writer]
+    tier: standard
+  - id: reviewer
+    kind: verifier
+    does: checks the issue reads well and every link is from the inputs
+    skills: [operator, editor]
+    tier: standard
+steps:
+  - id: theme
+    role: editor
+    label: Set the theme
+    does: names this issue's theme for {{input.audience}} and how many items each section gets
+    next: [step.product, step.industry]
+  - id: product
+    role: curator
+    label: Pick product updates
+    does: picks the product updates from {{input.updates}} a reader would act on
+    inputs: [input.updates, plan]
+    outputs:
+      - name: product-picks
+        type: document
+    next: [join.picks]
+    model: claude-haiku-5-5
+  - id: industry
+    role: curator
+    label: Pick industry links
+    does: picks the industry links from {{input.links}} that fit the theme
+    inputs: [input.links, plan]
+    outputs:
+      - name: industry-picks
+        type: document
+    next: [join.picks]
+    model: claude-haiku-5-5
+  - id: write
+    role: writer
+    label: Write the issue
+    does: writes the intro, the product section and the industry section from the running order
+    inputs: [join.picks]
+  - id: review
+    role: reviewer
+    does: checks tone, length and that every link came from the inputs
+joins:
+  - id: picks
+    label: Merge the picks into one running order
+    merge: synthesize
+    role: editor
+gates:
+  - id: length
+    type: deterministic
+    proves: the issue reads in five minutes
+    check:
+      kind: max-words
+      value: 1000
+  - id: readable
+    type: rubric
+    proves: the issue is worth opening
+    criteria:
+      - the intro says why this issue matters in two sentences
+      - every item says why it matters to the reader
+      - every link came from the inputs
+    threshold: 0.8
+    retry: { max: 1, then: person }
+output:
+  artifact: document
+  destination: artifacts
+  evidence: [scores]
+  done_when: an issue ready to paste into the newsletter tool
+approvals:
+  - at: before-publish
+    why: a person sends the newsletter
+    human_required: true
+estimate:
+  credits: { min: 2, typical: 5, max: 12 }
+  minutes: { min: 4, typical: 8, max: 25 }
+metrics:
+  - id: retention
+    direction: up
+  - id: content-output
+    direction: up
+tags: [content, fan-out]

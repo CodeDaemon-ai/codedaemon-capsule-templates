@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Needs a PostHog connector in the workspace; the pull step names it in mcp, so rename "posthog"
+# there if your connector has another name. Pick a PostHog host (US or EU) and keep only that one in the allowlists.
+# Runtime: pandas and csvkit (pinned) are installed in the box before the agent runs.
+contract: 1
+id: weekly-metrics-posthog
+version: 1.0.0
+name: Weekly metrics report (PostHog)
+summary: Pulls last week's product metrics from PostHog, compares them with the week before and writes a short report with the queries behind every number.
+kind: analyze
+family: data
+track: house
+task_types:
+  - weekly-metrics
+inputs:
+  - id: week_ending
+    label: Week ending
+    type: date
+    description: the last day of the week reported (UTC)
+  - id: metrics
+    label: Metrics
+    type: list
+    required: false
+    description: event or insight names to report; the team's saved key metrics when left out
+  - id: audience
+    label: Audience
+    type: enum
+    required: false
+    options: [team, leadership]
+    description: how much detail the report keeps
+environment:
+  executor: compute
+  image: python-data
+  tools: [posthog]
+  connectors: [posthog]
+  network: allowlist
+  allow:
+    - us.posthog.com
+    - eu.posthog.com
+  timeout_minutes: 30
+workforce:
+  - id: analyst
+    kind: executor
+    does: queries PostHog and computes week-over-week changes with their denominators
+    skills: [operator, analyst, sql]
+    tier: standard
+  - id: writer
+    kind: executor
+    does: writes the report from the computed table
+    skills: [operator, reporter]
+    tier: standard
+  - id: checker
+    kind: verifier
+    does: re-reads every number against the query that produced it
+    skills: [operator, judge]
+    tier: standard
+steps:
+  - id: pull
+    role: analyst
+    label: Pull the week from PostHog
+    does: queries PostHog for the week ending {{input.week_ending}} and the week before; saves each query beside its result
+    model: claude-haiku-5-5
+    network:
+      allow: [us.posthog.com, eu.posthog.com]
+    mcp: [posthog]
+    spawn: false
+    leases: [posthog]
+  - id: report
+    role: writer
+    label: Write the report
+    does: writes a headline, the metrics table with week-over-week change, what changed and why it might have, and caveats; for {{input.audience}}
+    mcp: []
+    spawn: false
+  - id: check
+    role: checker
+    does: re-computes each number from the saved queries and flags any that does not match
+gates:
+  - id: sections
+    type: deterministic
+    proves: the report has its four sections
+    check:
+      kind: sections
+      value: [Headline, Metrics, What changed, Caveats]
+    retry: { max: 1, then: person }
+  - id: traceable
+    type: rubric
+    proves: every number traces to a saved query
+    criteria:
+      - each number in the report has the query that produced it
+      - each change states its denominator
+      - no cause is claimed without evidence
+    threshold: 0.9
+    retry: { max: 2, then: person }
+output:
+  artifact: document
+  destination: inbox
+  evidence: [query]
+  done_when: a weekly report in the Inbox where every number links to the query behind it
+estimate:
+  credits: { min: 3, typical: 6, max: 15 }
+  minutes: { min: 5, typical: 10, max: 30 }
+metrics:
+  - id: decision-speed
+    direction: up
+  - id: data-freshness
+    direction: up
+tags: [metrics, posthog, runtime]
+runtime:
+  packages:
+    pypi: [pandas@2.2.3]
+  tools: [csvkit]

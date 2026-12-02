@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Plan and staff: the architect writes the contract, a test writer turns it into a contract test,
+# a builder implements the endpoint against it. The contract is checked before anyone codes.
+contract: 1
+id: api-endpoint-contract
+version: 1.0.0
+name: API endpoint with a contract test
+summary: Adds one API endpoint from its contract (request, responses, errors, auth), with a contract test written before the handler.
+kind: build
+family: engineering
+track: tech
+task_types:
+  - api-endpoint
+inputs:
+  - id: issue
+    label: Issue
+    type: issue
+    description: the request for the endpoint
+  - id: repo
+    label: Repository
+    type: repo
+    description: the service's repository
+  - id: endpoint
+    label: Endpoint
+    type: string
+    description: method and path, e.g. POST /v1/invoices
+  - id: spec_url
+    label: API spec
+    type: url
+    required: false
+    description: the OpenAPI document the endpoint must join, if there is one
+environment:
+  executor: code
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+    - github.com
+  timeout_minutes: 90
+workforce:
+  - id: architect
+    kind: planner
+    does: writes the endpoint's contract and the files it may touch
+    skills: [operator, architect]
+    tier: frontier
+  - id: tester
+    kind: executor
+    does: turns the contract into a contract test
+    skills: [operator, qa]
+    tier: standard
+  - id: builder
+    kind: executor
+    does: implements the handler until the contract test passes
+    skills: [operator, builder]
+    tier: frontier
+  - id: critic
+    kind: verifier
+    does: checks the handler matches the contract, including errors and auth
+    skills: [operator, critic]
+    tier: frontier
+steps:
+  - id: contract
+    role: architect
+    label: Write the contract
+    does: writes the contract of {{input.endpoint}} (request, responses, error codes, auth, idempotency) from {{input.issue}}
+    model: claude-opus-5-5
+  - id: contract-test
+    role: tester
+    label: Write the contract test
+    does: writes a test per response and error of the contract, failing until the handler exists
+    model: claude-sonnet-5-5
+  - id: implement
+    role: builder
+    label: Implement the handler
+    does: implements {{input.endpoint}} with input validation and auth until the contract test passes
+  - id: review
+    role: critic
+    does: checks every response and error of the contract is implemented and tested
+gates:
+  - id: contract-complete
+    type: rubric
+    after: contract
+    proves: the contract is complete before anyone codes
+    criteria:
+      - every success and error response has a status and a body shape
+      - auth and input validation are stated
+      - the change list names the files it may touch
+    threshold: 0.8
+    retry: { max: 1, then: person }
+  - id: tests
+    type: deterministic
+    proves: the contract test and the project's tests pass
+    run: "{{project.test}}"
+    retry: { max: 3, then: person }
+  - id: lint
+    type: deterministic
+    proves: lint and types are clean
+    run: "{{project.lint}} && {{project.typecheck}}"
+  - id: matches-contract
+    type: rubric
+    proves: the endpoint does what its contract says
+    criteria:
+      - every response in the contract is returned by the handler and tested
+      - invalid input and missing auth are refused with the contract's errors
+    threshold: 0.85
+    retry: { max: 2, then: person }
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report]
+  done_when: a pull request with the endpoint and a contract test covering every response and error
+approvals:
+  - at: before-merge
+    why: "API owner: a new public endpoint is reviewed before merge"
+    human_required: true
+estimate:
+  credits: { min: 30, typical: 90, max: 250 }
+  minutes: { min: 15, typical: 40, max: 90 }
+metrics:
+  - id: lead-time
+    direction: down
+  - id: error-rate
+    direction: down
+tags: [code, api, contract-test]

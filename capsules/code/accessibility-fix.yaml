@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Fixes one page's or component's accessibility findings and proves them with an automated check.
+# {{project.a11y}} is a command the project declares (axe, pa11y, Playwright with axe …) that fails on violations.
+contract: 1
+id: accessibility-fix
+version: 1.0.0
+name: Accessibility fix
+summary: Fixes the WCAG 2.2 AA violations of one page or component, with an automated check that fails before and passes after.
+kind: build
+family: engineering
+track: tech
+task_types:
+  - a11y-fix
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository of the page or component
+  - id: target
+    label: Page or component
+    type: string
+    description: the route or component to fix, e.g. /checkout or <DatePicker>
+  - id: findings
+    label: Findings
+    type: text
+    required: false
+    description: an audit's findings, if there is one; the run audits when left out
+environment:
+  executor: code
+  image: browser
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+  timeout_minutes: 60
+workforce:
+  - id: auditor
+    kind: planner
+    does: lists the violations with their WCAG criterion and the element
+    skills: [operator, accessibility]
+    tier: standard
+  - id: builder
+    kind: executor
+    does: fixes each violation in the markup, styles or behaviour
+    skills: [operator, builder, accessibility]
+    tier: standard
+  - id: reviewer
+    kind: verifier
+    does: checks each fix with the keyboard and a screen reader's view, not only the tool
+    skills: [operator, accessibility, critic]
+    tier: standard
+steps:
+  - id: audit
+    role: auditor
+    label: List the violations
+    does: audits {{input.target}} (or reads {{input.findings}}) and lists each violation with its WCAG criterion and element
+    model: claude-sonnet-5-5
+  - id: fix
+    role: builder
+    label: Fix each violation
+    does: fixes each listed violation and adds the automated check for {{input.target}}
+  - id: review
+    role: reviewer
+    does: walks the page by keyboard and checks names, roles and focus order
+gates:
+  - id: a11y
+    type: deterministic
+    proves: the automated accessibility check passes
+    run: "{{project.a11y}}"
+    retry: { max: 2, then: person }
+  - id: tests
+    type: deterministic
+    proves: the project's tests pass
+    run: "{{project.test}}"
+  - id: usable
+    type: rubric
+    proves: the page is usable by keyboard and screen reader
+    criteria:
+      - every interactive element is reachable and operable by keyboard
+      - every control has an accessible name
+      - focus order follows the visual order
+    threshold: 0.85
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report, screenshots]
+  done_when: a pull request where the accessibility check failed before and passes after
+approvals:
+  - at: before-merge
+    why: the project's merge policy decides
+estimate:
+  credits: { min: 10, typical: 35, max: 120 }
+  minutes: { min: 10, typical: 25, max: 60 }
+metrics:
+  - id: accessibility-score
+    direction: up
+tags: [code, accessibility]

@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Finds why one test is flaky and fixes the cause; retries, sleeps and skips are refused.
+contract: 1
+id: flaky-test-fix
+version: 1.0.0
+name: Flaky test fix
+summary: Reproduces a flaky test by running it many times, finds the cause (timing, order, shared state) and fixes it without retries or skips.
+kind: build
+family: qa
+track: tech
+task_types:
+  - flaky-test
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository with the flaky test
+  - id: test
+    label: Test
+    type: string
+    description: the test's file and name
+  - id: runs
+    label: Runs
+    type: number
+    required: false
+    description: how many times to run it to show the flake; 50 when left out
+environment:
+  executor: code
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+  timeout_minutes: 60
+workforce:
+  - id: investigator
+    kind: executor
+    does: reproduces the flake and fixes its cause
+    skills: [operator, qa, builder]
+    tier: frontier
+  - id: reviewer
+    kind: verifier
+    does: checks the fix removes the cause and adds no retry, sleep or skip
+    skills: [operator, critic]
+    tier: standard
+steps:
+  - id: reproduce
+    role: investigator
+    label: Reproduce the flake
+    does: runs {{input.test}} {{input.runs}} times, alone and with its suite, and records the failure rate and messages
+    model: claude-sonnet-5-5
+  - id: fix
+    role: investigator
+    label: Fix the cause
+    does: fixes the cause the runs point to (shared state, order, time, network) in the test or the code
+  - id: review
+    role: reviewer
+    does: checks the diff for retries, sleeps or skips and that the failure rate is now zero
+gates:
+  - id: tests
+    type: deterministic
+    proves: the suite passes
+    run: "{{project.test}}"
+    retry: { max: 2, then: person }
+  - id: cause
+    type: rubric
+    proves: the cause is fixed, not hidden
+    criteria:
+      - the failure rate before and after is reported
+      - the cause is named and the fix addresses it
+      - no retry, sleep or skip was added to hide it
+    threshold: 0.85
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report, before-after]
+  done_when: a pull request whose test passed every repeated run after the fix
+approvals:
+  - at: before-merge
+    why: the project's merge policy decides
+estimate:
+  credits: { min: 10, typical: 35, max: 120 }
+  minutes: { min: 10, typical: 25, max: 60 }
+metrics:
+  - id: change-failure-rate
+    direction: down
+  - id: lead-time
+    direction: down
+tags: [code, tests, flaky]

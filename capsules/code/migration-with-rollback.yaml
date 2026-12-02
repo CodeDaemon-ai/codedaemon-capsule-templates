@@ -1,0 +1,107 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Every migration ships with its rollback, and the run proves up → down → up on a scratch database.
+# {{project.migrate-roundtrip}} is a command the project declares that applies, reverts and re-applies pending
+# migrations on a throwaway database and fails on any error or schema drift.
+contract: 1
+id: migration-with-rollback
+version: 1.0.0
+name: Database migration with rollback
+summary: Writes a schema migration and its rollback, proves both on a scratch database, and keeps the change backward compatible for the running version.
+kind: build
+family: engineering
+track: tech
+task_types:
+  - reversible-migration
+inputs:
+  - id: issue
+    label: Issue
+    type: issue
+    description: the change the schema needs
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository holding the migrations
+  - id: change
+    label: Schema change
+    type: text
+    description: the tables and columns that change, and why
+environment:
+  executor: code
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+  timeout_minutes: 60
+workforce:
+  - id: architect
+    kind: planner
+    does: plans the change in backward-compatible steps (expand, migrate, contract)
+    skills: [operator, architect]
+    tier: frontier
+  - id: builder
+    kind: executor
+    does: writes the migration, its rollback and the code that reads both shapes
+    skills: [operator, builder]
+    tier: frontier
+  - id: critic
+    kind: verifier
+    does: checks the rollback restores the schema and no data is lost either way
+    skills: [operator, critic]
+    tier: frontier
+steps:
+  - id: plan
+    role: architect
+    label: Plan the expand and contract
+    does: plans {{input.change}} as backward-compatible steps and names what the rollback must restore
+    model: claude-opus-5-5
+  - id: up
+    role: builder
+    label: Write the migration
+    does: writes the forward migration and the code that works with the old and the new schema
+  - id: down
+    role: builder
+    label: Write the rollback
+    does: writes the rollback that restores the previous schema without losing rows written after the migration
+  - id: review
+    role: critic
+    does: reads the migration, the rollback and the roundtrip's output; checks locks, defaults and data loss
+gates:
+  - id: roundtrip
+    type: deterministic
+    proves: the migration applies, rolls back and re-applies cleanly
+    run: "{{project.migrate-roundtrip}}"
+    retry: { max: 2, then: person }
+    feedback: [verdict, prior-output, earlier-findings]
+  - id: tests
+    type: deterministic
+    proves: the project's tests pass
+    run: "{{project.test}}"
+  - id: safe
+    type: rubric
+    proves: the change is safe to deploy and to roll back
+    criteria:
+      - the running version keeps working during and after the migration
+      - the rollback loses no data written after the migration
+      - no long lock on a large table
+    threshold: 0.9
+    retry: { max: 1, then: person }
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report]
+  done_when: a pull request with a migration, its rollback and a green roundtrip
+approvals:
+  - at: before-merge
+    why: "DB owner: schema changes are reviewed by a person before merge"
+    human_required: true
+estimate:
+  credits: { min: 20, typical: 60, max: 180 }
+  minutes: { min: 10, typical: 30, max: 60 }
+metrics:
+  - id: change-failure-rate
+    direction: down
+  - id: mttr
+    direction: down
+tags: [code, database, migration]

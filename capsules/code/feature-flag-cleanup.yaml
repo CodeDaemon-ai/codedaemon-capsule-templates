@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Removes one feature flag that has finished rolling out, keeping the branch it settled on.
+contract: 1
+id: feature-flag-cleanup
+version: 1.0.0
+name: Feature flag cleanup
+summary: Removes one rolled-out feature flag from the code, keeps the branch it settled on, and deletes the dead branch and its tests.
+kind: build
+family: engineering
+track: tech
+task_types:
+  - flag-cleanup
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository using the flag
+  - id: flag
+    label: Flag
+    type: string
+    description: the flag's key as the code reads it
+  - id: keep
+    label: Keep
+    type: enum
+    options: ["on", "off"]
+    description: the branch the flag settled on, which stays
+environment:
+  executor: code
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+  timeout_minutes: 40
+workforce:
+  - id: builder
+    kind: executor
+    does: removes every read of the flag and the branch that is no longer taken
+    skills: [operator, builder]
+    tier: standard
+  - id: reviewer
+    kind: verifier
+    does: checks no read of the flag is left and behaviour matches the kept branch
+    skills: [operator, critic]
+    tier: standard
+steps:
+  - id: find
+    role: builder
+    label: Find every read of the flag
+    does: lists every read of {{input.flag}} in code, tests and config
+    model: claude-haiku-5-5
+  - id: remove
+    role: builder
+    label: Remove the flag
+    does: keeps the {{input.keep}} branch at each read, deletes the other branch, its tests and the flag's definition
+  - id: review
+    role: reviewer
+    does: searches the diff and the tree for the flag key and checks tests of the kept branch remain
+gates:
+  - id: tests
+    type: deterministic
+    proves: the project's tests pass
+    run: "{{project.test}}"
+    retry: { max: 2, then: person }
+  - id: lint
+    type: deterministic
+    proves: lint and types are clean, with no unused code left
+    run: "{{project.lint}} && {{project.typecheck}}"
+  - id: same-behaviour
+    type: rubric
+    proves: behaviour is the kept branch's
+    criteria:
+      - no read of the flag is left in code, tests or config
+      - every read of the flag was replaced by the kept branch
+      - tests of the kept branch remain
+    threshold: 0.85
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report]
+  done_when: a pull request with no read of the flag left and every gate green
+approvals:
+  - at: before-merge
+    why: the project's merge policy decides
+estimate:
+  credits: { min: 5, typical: 15, max: 60 }
+  minutes: { min: 5, typical: 12, max: 40 }
+metrics:
+  - id: tech-debt
+    direction: down
+tags: [code, cleanup, feature-flags]

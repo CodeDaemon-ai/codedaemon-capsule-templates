@@ -1,0 +1,16 @@
+{
+  "name": "Monday metrics report",
+  "venture": "my-project",
+  "capsule": "weekly-metrics-posthog@1.0.0",
+  "kind": "cron",
+  "config": {
+    "schedule": "0 8 * * 1",
+    "map": {
+      "week_ending": "fired_at"
+    }
+  },
+  "inputs": {
+    "audience": "leadership"
+  },
+  "maxPerHour": 1
+}

@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. One package to one version per run, with its changelog read and the project's gates green.
+# {{project.audit}} is a command the project declares (npm audit --audit-level=high, pip-audit …).
+contract: 1
+id: dependency-bump
+version: 1.0.0
+name: Dependency bump
+summary: Upgrades one dependency to a named version, reads its changelog for breaking changes, adapts the code and keeps every gate green.
+kind: build
+family: engineering
+track: tech
+task_types:
+  - dependency-bump
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+    description: the repository to upgrade
+  - id: package
+    label: Package
+    type: string
+    description: the dependency's name as the manifest lists it
+  - id: target
+    label: Target version
+    type: string
+    description: the exact version to move to
+environment:
+  executor: code
+  image: node
+  tools: [github]
+  connectors: [github]
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+    - github.com
+  timeout_minutes: 45
+workforce:
+  - id: maintainer
+    kind: executor
+    does: reads the changelog, bumps the version and adapts call sites
+    skills: [operator, builder]
+    tier: standard
+  - id: reviewer
+    kind: verifier
+    does: checks each breaking change in the changelog was handled
+    skills: [operator, critic]
+    tier: standard
+steps:
+  - id: read
+    role: maintainer
+    label: Read the changelog
+    does: reads the changelog of {{input.package}} from the current version to {{input.target}} and lists each breaking change that touches this code
+    model: claude-haiku-5-5
+    network:
+      allow: [github.com, registry.npmjs.org]
+  - id: bump
+    role: maintainer
+    label: Bump and adapt
+    does: moves {{input.package}} to exactly {{input.target}}, updates the lockfile and adapts every call site a breaking change touches
+  - id: review
+    role: reviewer
+    does: checks the list of breaking changes against the diff and the lockfile holds one version
+gates:
+  - id: tests
+    type: deterministic
+    proves: the project's tests pass on the new version
+    run: "{{project.test}}"
+    retry: { max: 2, then: person }
+  - id: types
+    type: deterministic
+    proves: types and lint are clean
+    run: "{{project.typecheck}} && {{project.lint}}"
+  - id: audit
+    type: deterministic
+    proves: the upgrade adds no known high advisory
+    run: "{{project.audit}}"
+  - id: handled
+    type: rubric
+    proves: every breaking change that touches this code is handled
+    criteria:
+      - each breaking change listed is addressed in the diff or explained
+      - no unrelated dependency moved
+    threshold: 0.85
+    retry: { max: 1, then: person }
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence: [diff, test-report]
+  done_when: a pull request moving one dependency to the target version with every gate green
+approvals:
+  - at: before-merge
+    why: the project's merge policy decides
+estimate:
+  credits: { min: 8, typical: 25, max: 90 }
+  minutes: { min: 5, typical: 15, max: 45 }
+metrics:
+  - id: vulnerabilities-open
+    direction: down
+  - id: tech-debt
+    direction: down
+tags: [code, dependencies]

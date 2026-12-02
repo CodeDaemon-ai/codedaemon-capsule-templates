@@ -1,0 +1,108 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Nested: its first step runs the competitor-brief Capsule, so copy competitor-brief.yaml too.
+# Runtime: the box installs pptxgenjs (pinned) through the workspace's package policy to lay out the slide.
+contract: 1
+id: sales-one-pager
+version: 1.0.0
+name: Sales one-pager
+summary: Writes a one-page sales sheet for one segment, positioned against a named competitor, as a slide and as text.
+kind: draft
+family: sales
+track: gtm
+task_types:
+  - sales-one-pager
+  - battlecard-page
+inputs:
+  - id: product
+    label: Product
+    type: text
+    description: what you sell, the problem it solves and the proof you can cite
+  - id: segment
+    label: Segment
+    type: text
+    description: who the page is for (role, company size, situation)
+  - id: competitor
+    label: Competitor
+    type: string
+    description: the alternative the buyer is most likely comparing you with
+  - id: proof
+    label: Proof points
+    type: list
+    required: false
+    description: numbers, logos or quotes the page may claim
+environment:
+  executor: compute
+  image: node
+  network: closed
+  timeout_minutes: 40
+workforce:
+  - id: writer
+    kind: executor
+    does: writes the one-pager and lays it out as one slide
+    skills: [operator, writer, deal]
+    tier: frontier
+  - id: reviewer
+    kind: verifier
+    does: checks every claim is in the proof points or the competitor brief, and the page fits one page
+    skills: [operator, guardian]
+    tier: standard
+steps:
+  - id: research
+    capsule: competitor-brief@1.0.0
+    label: Brief the competitor
+    does: runs the competitor brief on the named competitor against our product
+    with:
+      competitor: input.competitor
+      our_product: input.product
+    retry: { max: 1, then: person }
+    outputs:
+      - name: competitor-brief
+        type: brief
+  - id: write
+    role: writer
+    label: Write and lay out the page
+    does: writes headline, the problem, three reasons to choose us over {{input.competitor}} and a call to action for {{input.segment}}; lays it out as one slide
+    inputs: [input.product, input.segment, competitor-brief]
+    model: claude-sonnet-5-5
+    spawn: false
+  - id: review
+    role: reviewer
+    does: removes any claim not in {{input.proof}} or the competitor brief and checks it reads in under a minute
+gates:
+  - id: one-page
+    type: deterministic
+    proves: the page text fits on one page
+    check:
+      kind: max-words
+      value: 350
+    retry: { max: 2, then: person }
+  - id: claims
+    type: rubric
+    proves: every claim is proven and the page is clear
+    criteria:
+      - every claim is in the proof points or the competitor brief
+      - one call to action
+      - the competitor is described fairly
+    threshold: 0.85
+    retry: { max: 2, then: person }
+output:
+  artifact: asset
+  destination: artifacts
+  evidence: [sources, scores]
+  done_when: a one-page sheet (slide and text) a seller can send, with every claim traceable
+approvals:
+  - at: before-publish
+    why: the sales lead accepts the page before sellers use it
+    human_required: true
+estimate:
+  credits: { min: 6, typical: 15, max: 40 }
+  minutes: { min: 10, typical: 20, max: 40 }
+metrics:
+  - id: win-rate
+    direction: up
+  - id: sales-cycle
+    direction: down
+tags: [sales, nested, runtime]
+runtime:
+  packages:
+    npm: [pptxgenjs@3.12.0]

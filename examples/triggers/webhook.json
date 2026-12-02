@@ -1,0 +1,16 @@
+{
+  "name": "Help desk ticket drafts a reply",
+  "venture": "my-project",
+  "capsule": "support-reply-draft",
+  "kind": "webhook",
+  "config": {
+    "map": {
+      "ticket": "ticket.body"
+    },
+    "title": "ticket.subject"
+  },
+  "inputs": {
+    "tone": "warm"
+  },
+  "maxPerHour": 60
+}

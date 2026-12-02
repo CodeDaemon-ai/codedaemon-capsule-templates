@@ -1,0 +1,106 @@
+# yaml-language-server: $schema=https://app.codedaemon.ai/schemas/capsule.v1.json
+# Template Capsule. Closed network: the story is written only from the interview and the approved quotes.
+contract: 1
+id: customer-case-study
+version: 1.0.0
+name: Customer case study
+summary: Writes a customer case study (situation, choice, results) from an interview, using only approved quotes and numbers the customer confirmed.
+kind: draft
+family: content
+track: gtm
+task_types:
+  - case-study
+inputs:
+  - id: customer
+    label: Customer
+    type: string
+    description: the customer's name as they agreed to be named
+  - id: interview
+    label: Interview notes
+    type: text
+    description: the interview transcript or notes
+  - id: results
+    label: Confirmed results
+    type: list
+    description: the numbers the customer confirmed in writing
+  - id: quotes
+    label: Approved quotes
+    type: list
+    required: false
+    description: quotes the customer approved word for word
+environment:
+  executor: none
+  image: node
+  network: closed
+  timeout_minutes: 30
+workforce:
+  - id: editor
+    kind: planner
+    does: picks the story's arc and the quotes that carry it
+    skills: [operator, editor]
+    tier: standard
+  - id: writer
+    kind: executor
+    does: writes the case study from the outline
+    skills: [operator, writer]
+    tier: frontier
+  - id: guardian
+    kind: verifier
+    does: checks every number is confirmed and every quote is approved word for word
+    skills: [operator, guardian]
+    tier: standard
+steps:
+  - id: outline
+    role: editor
+    label: Outline the story
+    does: outlines situation, why they chose us, rollout and results for {{input.customer}} from {{input.interview}}
+    spawn: false
+  - id: write
+    role: writer
+    label: Write the case study
+    does: writes the case study from the outline; quotes only from {{input.quotes}} and numbers only from {{input.results}}
+    model: claude-sonnet-5-5
+    spawn: false
+  - id: guard
+    role: guardian
+    does: checks each number against {{input.results}} and each quote against {{input.quotes}}
+gates:
+  - id: sections
+    type: deterministic
+    proves: the case study keeps its sections
+    check:
+      kind: sections
+      value: [Situation, Why they chose us, Rollout, Results]
+  - id: length
+    type: deterministic
+    proves: the case study reads in five minutes
+    check:
+      kind: max-words
+      value: 900
+  - id: approved
+    type: rubric
+    proves: everything claimed was approved by the customer
+    criteria:
+      - every number is a confirmed result
+      - every quote is approved word for word
+      - the customer's situation is specific, not generic
+    threshold: 0.9
+    retry: { max: 2, then: person }
+output:
+  artifact: document
+  destination: artifacts
+  evidence: [scores]
+  done_when: a case study the customer can approve in one read
+approvals:
+  - at: before-publish
+    why: the customer and marketing approve the final text before it is published
+    human_required: true
+estimate:
+  credits: { min: 2, typical: 6, max: 15 }
+  minutes: { min: 5, typical: 10, max: 30 }
+metrics:
+  - id: win-rate
+    direction: up
+  - id: content-output
+    direction: up
+tags: [content, customer]
