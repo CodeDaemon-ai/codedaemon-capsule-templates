@@ -1,0 +1,34 @@
+name: Validate Capsules
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Test the validator
+        run: npm test
+
+      - name: Validate every template
+        run: node bin/codedaemon-capsules.mjs validate capsules --strict
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high

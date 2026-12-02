@@ -1,0 +1,113 @@
+# Test fixture (invalid).
+contract: 1
+id: join-dependent-branches
+version: 1.0.0
+name: Fixture join-dependent-branches
+summary: A test fixture.
+kind: draft
+family: content
+track: house
+task_types:
+  - fx-join-dependent-branches
+inputs:
+  - id: topic
+    label: Topic
+    type: text
+    description: what to write about
+  - id: when
+    label: When
+    type: date
+    required: false
+environment:
+  executor: none
+  image: node
+  network: allowlist
+  allow:
+    - example.com
+  timeout_minutes: 10
+workforce:
+  - id: lead
+    kind: planner
+    does: plans
+    skills:
+      - operator
+      - editor
+    tier: economy
+  - id: writer
+    kind: executor
+    does: writes
+    skills:
+      - operator
+      - writer
+    tier: economy
+  - id: editor
+    kind: verifier
+    does: checks
+    skills:
+      - operator
+      - editor
+    tier: economy
+steps:
+  - id: plan
+    role: lead
+    does: plans
+    next:
+      - step.part-a
+      - step.part-b
+  - id: part-a
+    role: writer
+    does: writes part a
+    inputs:
+      - plan
+    outputs:
+      - name: part-a
+        type: document
+    next:
+      - join.parts
+  - id: part-b
+    role: writer
+    does: writes part b
+    inputs:
+      - plan
+      - part-a
+    outputs:
+      - name: part-b
+        type: document
+    next:
+      - join.parts
+  - id: write
+    role: writer
+    does: writes
+    inputs:
+      - join.parts
+  - id: check
+    role: editor
+    does: checks
+gates:
+  - id: good
+    type: rubric
+    proves: it is good
+    criteria:
+      - clear
+    threshold: 0.8
+output:
+  artifact: document
+  destination: artifacts
+  evidence:
+    - scores
+  done_when: a document
+estimate:
+  credits:
+    min: 1
+    typical: 2
+    max: 3
+  minutes:
+    min: 1
+    typical: 2
+    max: 3
+metrics:
+  - id: content-output
+    direction: up
+joins:
+  - id: parts
+    merge: concat

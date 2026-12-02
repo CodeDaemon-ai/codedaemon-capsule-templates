@@ -1,0 +1,82 @@
+# Test fixture (invalid).
+contract: 1
+id: nested-cycle-b
+version: 1.0.0
+name: Fixture nested-cycle-b
+summary: A test fixture.
+kind: draft
+family: content
+track: house
+task_types:
+  - fx-nested-cycle-b
+inputs:
+  - id: topic
+    label: Topic
+    type: text
+    description: what to write about
+  - id: when
+    label: When
+    type: date
+    required: false
+environment:
+  executor: none
+  image: node
+  network: allowlist
+  allow:
+    - example.com
+  timeout_minutes: 10
+workforce:
+  - id: writer
+    kind: executor
+    does: writes
+    skills:
+      - operator
+      - writer
+    tier: economy
+  - id: editor
+    kind: verifier
+    does: checks
+    skills:
+      - operator
+      - editor
+    tier: economy
+steps:
+  - id: sub
+    capsule: nested-cycle-a
+    does: runs nested-cycle-a
+    with:
+      topic: input.topic
+    outputs:
+      - name: sub-out
+        type: document
+  - id: write
+    role: writer
+    does: writes about {{input.topic}}
+  - id: check
+    role: editor
+    does: checks the draft
+gates:
+  - id: good
+    type: rubric
+    proves: it is good
+    criteria:
+      - clear
+    threshold: 0.8
+output:
+  artifact: document
+  destination: artifacts
+  evidence:
+    - scores
+  done_when: a document
+estimate:
+  credits:
+    min: 1
+    typical: 2
+    max: 3
+  minutes:
+    min: 1
+    typical: 2
+    max: 3
+metrics:
+  - id: content-output
+    direction: up

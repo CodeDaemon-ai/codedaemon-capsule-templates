@@ -1,0 +1,77 @@
+# Test fixture (invalid).
+contract: 1
+id: reads-unmade-port
+version: 1.0.0
+name: Fixture reads-unmade-port
+summary: A test fixture.
+kind: draft
+family: content
+track: house
+task_types:
+  - fx-reads-unmade-port
+inputs:
+  - id: topic
+    label: Topic
+    type: text
+    description: what to write about
+  - id: when
+    label: When
+    type: date
+    required: false
+environment:
+  executor: none
+  image: node
+  network: allowlist
+  allow:
+    - example.com
+  timeout_minutes: 10
+workforce:
+  - id: writer
+    kind: executor
+    does: writes
+    skills:
+      - operator
+      - writer
+    tier: economy
+  - id: editor
+    kind: verifier
+    does: checks
+    skills:
+      - operator
+      - editor
+    tier: economy
+steps:
+  - id: write
+    role: writer
+    does: writes about {{input.topic}}
+    inputs:
+      - input.topic
+      - research
+  - id: check
+    role: editor
+    does: checks the draft
+gates:
+  - id: good
+    type: rubric
+    proves: it is good
+    criteria:
+      - clear
+    threshold: 0.8
+output:
+  artifact: document
+  destination: artifacts
+  evidence:
+    - scores
+  done_when: a document
+estimate:
+  credits:
+    min: 1
+    typical: 2
+    max: 3
+  minutes:
+    min: 1
+    typical: 2
+    max: 3
+metrics:
+  - id: content-output
+    direction: up

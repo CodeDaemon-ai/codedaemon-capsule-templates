@@ -1,0 +1,77 @@
+# Test fixture (invalid).
+contract: 1
+id: runtime-on-code
+version: 1.0.0
+name: Fixture runtime-on-code
+summary: A test fixture.
+kind: build
+family: engineering
+track: tech
+task_types:
+  - fx-runtime-on-code
+inputs:
+  - id: repo
+    label: Repository
+    type: repo
+environment:
+  executor: code
+  image: node
+  tools:
+    - github
+  connectors:
+    - github
+  network: allowlist
+  allow:
+    - registry.npmjs.org
+  timeout_minutes: 30
+workforce:
+  - id: builder
+    kind: executor
+    does: changes code
+    skills:
+      - operator
+      - builder
+    tier: standard
+  - id: critic
+    kind: verifier
+    does: reviews
+    skills:
+      - operator
+      - critic
+    tier: standard
+steps:
+  - id: change
+    role: builder
+    does: makes the change
+  - id: review
+    role: critic
+    does: reviews the diff
+gates:
+  - id: tests
+    type: deterministic
+    proves: tests pass
+    run: "{{project.test}}"
+output:
+  artifact: pull-request
+  destination: repo-pr
+  evidence:
+    - diff
+  done_when: a pull request
+estimate:
+  credits:
+    min: 1
+    typical: 2
+    max: 3
+  minutes:
+    min: 1
+    typical: 2
+    max: 3
+metrics:
+  - id: content-output
+    direction: up
+approvals:
+  - at: before-merge
+    why: the merge policy decides
+runtime:
+  tools:
+    - csvkit
