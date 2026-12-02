@@ -1,0 +1,1234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "contract": {
+      "type": "number",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "build",
+        "check",
+        "preview",
+        "simulate",
+        "evaluate",
+        "research",
+        "draft",
+        "analyze",
+        "operate"
+      ]
+    },
+    "family": {
+      "type": "string",
+      "enum": [
+        "engineering",
+        "qa",
+        "data",
+        "product",
+        "design",
+        "gtm",
+        "sales",
+        "customer-success",
+        "ops-finance",
+        "legal",
+        "people",
+        "content"
+      ]
+    },
+    "track": {
+      "type": "string",
+      "enum": [
+        "tech",
+        "design",
+        "gtm",
+        "house"
+      ]
+    },
+    "task_types": {
+      "minItems": 1,
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+      }
+    },
+    "inputs": {
+      "minItems": 1,
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "string",
+              "url",
+              "number",
+              "boolean",
+              "enum",
+              "list",
+              "file",
+              "repo",
+              "issue",
+              "objective",
+              "metric",
+              "segment",
+              "date"
+            ]
+          },
+          "required": {
+            "default": true,
+            "type": "boolean"
+          },
+          "description": {
+            "default": "",
+            "type": "string",
+            "maxLength": 300
+          },
+          "options": {
+            "minItems": 2,
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 60
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "executor": {
+          "type": "string",
+          "enum": [
+            "code",
+            "short",
+            "browser",
+            "fanout",
+            "compute",
+            "none"
+          ]
+        },
+        "image": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+        },
+        "tools": {
+          "default": [],
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          }
+        },
+        "connectors": {
+          "default": [],
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          }
+        },
+        "network": {
+          "type": "string",
+          "enum": [
+            "closed",
+            "allowlist",
+            "open"
+          ]
+        },
+        "allow": {
+          "maxItems": 20,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "timeout_minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 240
+        },
+        "max_turns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      },
+      "required": [
+        "executor",
+        "image",
+        "network",
+        "timeout_minutes"
+      ],
+      "additionalProperties": false
+    },
+    "workforce": {
+      "minItems": 1,
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "planner",
+              "executor",
+              "verifier"
+            ]
+          },
+          "does": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "skills": {
+            "default": [],
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+            }
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "frontier",
+              "standard",
+              "economy"
+            ]
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:-]{1,80}$"
+          },
+          "platform_models": {
+            "default": true,
+            "type": "boolean"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "router",
+              "planner",
+              "worker",
+              "evaluator",
+              "synthesizer",
+              "knowledge",
+              "action"
+            ]
+          },
+          "never": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 200
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "does",
+          "tier"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "steps": {
+      "minItems": 2,
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "does": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "capsule": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}(@\\d+\\.\\d+\\.\\d+)?$"
+          },
+          "with": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{0,39}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^(input\\.[a-z][a-z0-9_]{0,39}|[a-z0-9][a-z0-9.-]{1,63})$"
+            }
+          },
+          "retry": {
+            "type": "object",
+            "properties": {
+              "max": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "then": {
+                "type": "string",
+                "enum": [
+                  "stop",
+                  "person"
+                ]
+              }
+            },
+            "required": [
+              "max",
+              "then"
+            ],
+            "additionalProperties": false
+          },
+          "label": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "inputs": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(input\\.[a-z][a-z0-9_]{0,39}|[a-z0-9][a-z0-9.-]{1,63})$"
+            }
+          },
+          "outputs": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "pattern": "^(input\\.[a-z][a-z0-9_]{0,39}|[a-z0-9][a-z0-9.-]{1,63})$"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "pull-request",
+                    "preview-url",
+                    "verdict",
+                    "document",
+                    "brief",
+                    "dataset",
+                    "dashboard",
+                    "query",
+                    "message-draft",
+                    "asset",
+                    "record-changes",
+                    "test-suite",
+                    "persona-set",
+                    "scorecard",
+                    "diff",
+                    "test-report",
+                    "screenshots",
+                    "video",
+                    "trace",
+                    "sources",
+                    "scores",
+                    "recordings",
+                    "before-after",
+                    "cost"
+                  ]
+                }
+              },
+              "required": [
+                "name",
+                "type"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "next": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^((step|gate|join)\\.[a-z0-9][a-z0-9-]{1,63}|approval\\.before-(run|effect|merge|publish)|end\\.(delivered|stopped))$"
+            }
+          },
+          "route": {
+            "type": "object",
+            "properties": {
+              "exits": {
+                "minItems": 1,
+                "maxItems": 8,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}$"
+                    },
+                    "label": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "to": {
+                      "type": "string",
+                      "pattern": "^((step|gate|join)\\.[a-z0-9][a-z0-9-]{1,63}|approval\\.before-(run|effect|merge|publish)|end\\.(delivered|stopped))$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "label",
+                    "to"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "else": {
+                "type": "string",
+                "pattern": "^((step|gate|join)\\.[a-z0-9][a-z0-9-]{1,63}|approval\\.before-(run|effect|merge|publish)|end\\.(delivered|stopped))$"
+              }
+            },
+            "required": [
+              "exits",
+              "else"
+            ],
+            "additionalProperties": false
+          },
+          "leases": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+            }
+          },
+          "agent_type": {
+            "type": "string",
+            "enum": [
+              "router",
+              "planner",
+              "worker",
+              "evaluator",
+              "synthesizer",
+              "knowledge",
+              "action"
+            ]
+          },
+          "context": {
+            "type": "object",
+            "properties": {
+              "max_chars": {
+                "type": "integer",
+                "minimum": 500,
+                "maximum": 200000
+              }
+            },
+            "required": [
+              "max_chars"
+            ],
+            "additionalProperties": false
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9._:-]{1,80}$"
+          },
+          "network": {
+            "type": "object",
+            "properties": {
+              "allow": {
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+                }
+              },
+              "deny": {
+                "minItems": 1,
+                "maxItems": 20,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 120,
+                  "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "mcp": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          },
+          "secrets": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9_]{1,63}$"
+            }
+          },
+          "spawn": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "does"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "gates": {
+      "minItems": 1,
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "deterministic",
+              "rubric",
+              "synthetic-users",
+              "eval-threshold",
+              "simulation",
+              "sources"
+            ]
+          },
+          "proves": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "run": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "check": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "must-include",
+                  "must-not-include",
+                  "max-chars",
+                  "max-words",
+                  "matches",
+                  "sections",
+                  "per-item",
+                  "rule"
+                ]
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500
+                  },
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  {
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 120
+                    }
+                  }
+                ]
+              },
+              "flags": {
+                "type": "string",
+                "enum": [
+                  "i",
+                  "m",
+                  "im"
+                ]
+              },
+              "item": {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "must-include",
+                      "must-not-include",
+                      "max-chars",
+                      "max-words",
+                      "matches"
+                    ]
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 9007199254740991
+                      }
+                    ]
+                  },
+                  "flags": {
+                    "type": "string",
+                    "enum": [
+                      "i",
+                      "m",
+                      "im"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              "of": {
+                "type": "string",
+                "enum": [
+                  "lines"
+                ]
+              },
+              "field": {
+                "type": "string",
+                "pattern": "^[a-z_][a-z0-9_]{0,39}(\\[\\])?(\\.[a-z_][a-z0-9_]{0,39}(\\[\\])?){0,4}$"
+              },
+              "min_items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "rule": {
+                "type": "object",
+                "properties": {
+                  "op": {
+                    "type": "string",
+                    "enum": [
+                      "between",
+                      "at-least",
+                      "at-most",
+                      "equals",
+                      "sum-equals",
+                      "before",
+                      "not-empty"
+                    ]
+                  },
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[a-z_][a-z0-9_]{0,39}(\\[\\])?(\\.[a-z_][a-z0-9_]{0,39}(\\[\\])?){0,4}$"
+                  },
+                  "min": {
+                    "type": "number"
+                  },
+                  "max": {
+                    "type": "number"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      }
+                    ]
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^[a-z_][a-z0-9_]{0,39}(\\[\\])?(\\.[a-z_][a-z0-9_]{0,39}(\\[\\])?){0,4}$"
+                  },
+                  "tolerance": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "op",
+                  "field"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "additionalProperties": false
+          },
+          "criteria": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          "threshold": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "segment": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "repetitions": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5
+          },
+          "objective": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+            }
+          },
+          "fail_closed": {
+            "default": true,
+            "type": "boolean"
+          },
+          "on_pass": {
+            "type": "string",
+            "pattern": "^((step|gate|join)\\.[a-z0-9][a-z0-9-]{1,63}|approval\\.before-(run|effect|merge|publish)|end\\.(delivered|stopped))$"
+          },
+          "on_fail": {
+            "type": "string",
+            "pattern": "^((step|gate|join)\\.[a-z0-9][a-z0-9-]{1,63}|approval\\.before-(run|effect|merge|publish)|end\\.(delivered|stopped))$"
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "retry": {
+            "type": "object",
+            "properties": {
+              "max": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "then": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "stop",
+                      "person"
+                    ]
+                  },
+                  {
+                    "type": "string",
+                    "pattern": "^((step|gate|join)\\.[a-z0-9][a-z0-9-]{1,63}|approval\\.before-(run|effect|merge|publish)|end\\.(delivered|stopped))$"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "max",
+              "then"
+            ],
+            "additionalProperties": false
+          },
+          "feedback": {
+            "minItems": 1,
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "verdict",
+                "prior-output",
+                "earlier-findings"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "proves"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "joins": {
+      "default": [],
+      "maxItems": 4,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 80
+          },
+          "wait": {
+            "default": "all",
+            "type": "string",
+            "enum": [
+              "all",
+              "any"
+            ]
+          },
+          "merge": {
+            "type": "string",
+            "enum": [
+              "concat",
+              "select",
+              "vote",
+              "synthesize"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          },
+          "next": {
+            "type": "string",
+            "pattern": "^((step|gate|join)\\.[a-z0-9][a-z0-9-]{1,63}|approval\\.before-(run|effect|merge|publish)|end\\.(delivered|stopped))$"
+          }
+        },
+        "required": [
+          "id",
+          "merge"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "output": {
+      "type": "object",
+      "properties": {
+        "artifact": {
+          "type": "string",
+          "enum": [
+            "pull-request",
+            "preview-url",
+            "verdict",
+            "document",
+            "brief",
+            "dataset",
+            "dashboard",
+            "query",
+            "message-draft",
+            "asset",
+            "record-changes",
+            "test-suite",
+            "persona-set",
+            "scorecard"
+          ]
+        },
+        "destination": {
+          "type": "string",
+          "enum": [
+            "repo-pr",
+            "preview",
+            "inbox",
+            "artifacts",
+            "knowledge",
+            "issue",
+            "persona-library",
+            "connector"
+          ]
+        },
+        "operation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "evidence": {
+          "minItems": 1,
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "diff",
+              "test-report",
+              "screenshots",
+              "video",
+              "trace",
+              "sources",
+              "query",
+              "scores",
+              "recordings",
+              "before-after",
+              "cost"
+            ]
+          }
+        },
+        "done_when": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "artifact",
+        "destination",
+        "evidence",
+        "done_when"
+      ],
+      "additionalProperties": false
+    },
+    "approvals": {
+      "default": [],
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "string",
+            "enum": [
+              "before-run",
+              "before-effect",
+              "before-merge",
+              "before-publish"
+            ]
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "human_required": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "at",
+          "why"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "estimate": {
+      "type": "object",
+      "properties": {
+        "credits": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "typical": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "min",
+            "typical",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "minutes": {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "number",
+              "minimum": 0
+            },
+            "typical": {
+              "type": "number",
+              "minimum": 0
+            },
+            "max": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "min",
+            "typical",
+            "max"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "credits",
+        "minutes"
+      ],
+      "additionalProperties": false
+    },
+    "metrics": {
+      "minItems": 1,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "activation-rate",
+              "conversion-rate",
+              "retention",
+              "task-completion",
+              "time-to-value",
+              "error-rate",
+              "latency",
+              "uptime",
+              "mttr",
+              "change-failure-rate",
+              "lead-time",
+              "deploy-frequency",
+              "test-coverage",
+              "vulnerabilities-open",
+              "tech-debt",
+              "accessibility-score",
+              "agent-quality",
+              "data-freshness",
+              "data-quality",
+              "decision-speed",
+              "traffic",
+              "signups",
+              "qualified-leads",
+              "reply-rate",
+              "meetings-booked",
+              "pipeline-value",
+              "win-rate",
+              "sales-cycle",
+              "cac",
+              "ai-search-visibility",
+              "nps",
+              "churn-rate",
+              "expansion-revenue",
+              "time-to-resolution",
+              "ticket-deflection",
+              "onboarding-completion",
+              "cost-savings",
+              "days-to-close",
+              "spend-under-policy",
+              "compliance-risk",
+              "time-to-hire",
+              "ramp-time",
+              "docs-coverage",
+              "content-output"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "up",
+              "down"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "direction"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tags": {
+      "default": [],
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+      }
+    },
+    "origin": {
+      "default": "builtin",
+      "type": "string",
+      "enum": [
+        "builtin",
+        "workspace",
+        "fork"
+      ]
+    },
+    "forked_from": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,63}@\\d+\\.\\d+\\.\\d+$"
+    },
+    "runtime": {
+      "type": "object",
+      "properties": {
+        "packages": {
+          "default": {
+            "npm": [],
+            "pypi": []
+          },
+          "type": "object",
+          "properties": {
+            "npm": {
+              "default": [],
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^(@[a-z0-9][a-z0-9._~-]*\\/)?[a-z0-9][a-z0-9._~-]{0,213}@\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$"
+              }
+            },
+            "pypi": {
+              "default": [],
+              "maxItems": 30,
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]([A-Za-z0-9._-]{0,98}[A-Za-z0-9])?@\\d+(\\.\\d+)*((a|b|rc)\\d+)?(\\.post\\d+)?(\\.dev\\d+)?$"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "tools": {
+          "default": [],
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "skills": {
+          "default": [],
+          "maxItems": 8,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "contract",
+    "id",
+    "version",
+    "name",
+    "summary",
+    "kind",
+    "family",
+    "track",
+    "task_types",
+    "inputs",
+    "environment",
+    "workforce",
+    "steps",
+    "gates",
+    "output",
+    "estimate",
+    "metrics"
+  ],
+  "additionalProperties": false,
+  "$id": "https://app.codedaemon.ai/schemas/capsule.v1.json",
+  "title": "CodeDaemon Capsule (contract 1)",
+  "description": "One Capsule per file, <id>.yaml, in .codedaemon/capsules of the workspace's repository. The shape only: the contract's rules across fields and the blueprint's are checked by the factory on pull requests and on sync."
+}

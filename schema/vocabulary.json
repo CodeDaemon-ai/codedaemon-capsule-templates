@@ -1,0 +1,649 @@
+{
+  "$comment": "Snapshot of the factory's product vocabulary that is not in capsule.v1.json. Refresh: FACTORY_DIR=… npm run vocabulary:refresh",
+  "factory_commit": "42d28fa",
+  "skills": [
+    "accessibility",
+    "analyst",
+    "architect",
+    "builder",
+    "critic",
+    "crm",
+    "deal",
+    "designer",
+    "editor",
+    "finance",
+    "guardian",
+    "incident",
+    "judge",
+    "legal",
+    "librarian",
+    "operator",
+    "people",
+    "persona-driver",
+    "persona-writer",
+    "product",
+    "product-review",
+    "prospector",
+    "qa",
+    "reporter",
+    "researcher",
+    "reviewer",
+    "seo",
+    "signals",
+    "simulation",
+    "sql",
+    "strategist",
+    "support",
+    "voice",
+    "writer"
+  ],
+  "supply_tools": [
+    "auth0",
+    "brightdata",
+    "claude-max",
+    "cloudflare",
+    "coderabbit",
+    "composio",
+    "datadog",
+    "depot",
+    "elevenlabs",
+    "github",
+    "google-cloud",
+    "langfuse",
+    "mintlify",
+    "neon",
+    "onepassword",
+    "openai",
+    "posthog",
+    "sentry",
+    "stripe",
+    "tailscale",
+    "vercel"
+  ],
+  "operations": [
+    "asana.task",
+    "slack.post"
+  ],
+  "runtime_tools": [
+    "csvkit",
+    "markitdown",
+    "pdfplumber",
+    "prettier",
+    "sqlite-utils",
+    "typescript",
+    "xlsx2csv"
+  ],
+  "models": [
+    "claude-opus-5-5",
+    "claude-sonnet-5-5",
+    "claude-haiku-5-5",
+    "claude-fable-5-2"
+  ],
+  "builtins": [
+    {
+      "id": "changelog",
+      "version": "1.0.1",
+      "task_types": [
+        "changelog"
+      ]
+    },
+    {
+      "id": "docs-page",
+      "version": "1.0.0",
+      "task_types": [
+        "docs",
+        "documentation"
+      ]
+    },
+    {
+      "id": "release-notes",
+      "version": "1.0.1",
+      "task_types": [
+        "release-notes"
+      ]
+    },
+    {
+      "id": "tutorial",
+      "version": "1.0.1",
+      "task_types": [
+        "tutorial",
+        "how-to"
+      ]
+    },
+    {
+      "id": "video-script",
+      "version": "1.0.1",
+      "task_types": [
+        "video-script",
+        "demo-video"
+      ]
+    },
+    {
+      "id": "churn-analysis",
+      "version": "1.0.0",
+      "task_types": [
+        "churn-analysis",
+        "retention-analysis"
+      ]
+    },
+    {
+      "id": "onboarding-flow",
+      "version": "1.0.0",
+      "task_types": [
+        "onboarding",
+        "activation"
+      ]
+    },
+    {
+      "id": "support-macro",
+      "version": "1.1.0",
+      "task_types": [
+        "support-macro",
+        "canned-response"
+      ]
+    },
+    {
+      "id": "unanswered-questions",
+      "version": "1.0.1",
+      "task_types": [
+        "knowledge-gap",
+        "faq"
+      ]
+    },
+    {
+      "id": "analytics-dashboard",
+      "version": "1.0.0",
+      "task_types": [
+        "dashboard",
+        "reporting"
+      ]
+    },
+    {
+      "id": "data-quality-check",
+      "version": "1.0.0",
+      "task_types": [
+        "data-quality",
+        "data-monitor"
+      ]
+    },
+    {
+      "id": "metric-definition",
+      "version": "1.0.1",
+      "task_types": [
+        "metric-definition",
+        "north-star"
+      ]
+    },
+    {
+      "id": "objective-measure",
+      "version": "1.0.0",
+      "task_types": [
+        "measure",
+        "north-star-read"
+      ]
+    },
+    {
+      "id": "sql-report",
+      "version": "1.0.0",
+      "task_types": [
+        "sql-report",
+        "ad-hoc-analysis"
+      ]
+    },
+    {
+      "id": "design-system-update",
+      "version": "1.0.0",
+      "task_types": [
+        "design-system",
+        "component"
+      ]
+    },
+    {
+      "id": "landing-page",
+      "version": "1.0.0",
+      "task_types": [
+        "landing-page",
+        "page-build"
+      ]
+    },
+    {
+      "id": "prototype-walkthrough",
+      "version": "1.0.0",
+      "task_types": [
+        "prototype-test",
+        "design-validation"
+      ]
+    },
+    {
+      "id": "ux-audit",
+      "version": "1.0.0",
+      "task_types": [
+        "ux-audit",
+        "usability"
+      ]
+    },
+    {
+      "id": "bugfix",
+      "version": "1.0.0",
+      "task_types": [
+        "bugfix",
+        "defect",
+        "regression"
+      ]
+    },
+    {
+      "id": "code-review",
+      "version": "1.0.0",
+      "task_types": [
+        "review",
+        "code-review"
+      ]
+    },
+    {
+      "id": "db-migration",
+      "version": "1.1.0",
+      "task_types": [
+        "migration",
+        "schema-change"
+      ]
+    },
+    {
+      "id": "dependency-upgrade",
+      "version": "1.0.0",
+      "task_types": [
+        "dependency-upgrade",
+        "maintenance"
+      ]
+    },
+    {
+      "id": "event-instrumentation",
+      "version": "1.0.0",
+      "task_types": [
+        "instrumentation",
+        "tracking-plan"
+      ]
+    },
+    {
+      "id": "feature-build",
+      "version": "1.0.0",
+      "task_types": [
+        "feature",
+        "enhancement"
+      ]
+    },
+    {
+      "id": "incident-response",
+      "version": "1.0.0",
+      "task_types": [
+        "incident",
+        "outage"
+      ]
+    },
+    {
+      "id": "performance-fix",
+      "version": "1.0.0",
+      "task_types": [
+        "performance",
+        "latency"
+      ]
+    },
+    {
+      "id": "pr-preview",
+      "version": "1.0.0",
+      "task_types": [
+        "preview"
+      ]
+    },
+    {
+      "id": "project-gates",
+      "version": "1.0.0",
+      "task_types": [
+        "gates",
+        "ci"
+      ]
+    },
+    {
+      "id": "refactor",
+      "version": "1.0.0",
+      "task_types": [
+        "refactor",
+        "tech-debt",
+        "cleanup"
+      ]
+    },
+    {
+      "id": "security-fix",
+      "version": "1.0.0",
+      "task_types": [
+        "security-fix",
+        "vulnerability"
+      ]
+    },
+    {
+      "id": "test-coverage",
+      "version": "1.0.0",
+      "task_types": [
+        "test-coverage",
+        "testing"
+      ]
+    },
+    {
+      "id": "account-signals",
+      "version": "1.0.0",
+      "task_types": [
+        "signals",
+        "account-research"
+      ]
+    },
+    {
+      "id": "ad-variants",
+      "version": "1.0.1",
+      "task_types": [
+        "ads",
+        "creative-variants"
+      ]
+    },
+    {
+      "id": "ai-search-visibility",
+      "version": "1.0.0",
+      "task_types": [
+        "geo",
+        "ai-search"
+      ]
+    },
+    {
+      "id": "icp-research",
+      "version": "1.0.0",
+      "task_types": [
+        "icp",
+        "segmentation"
+      ]
+    },
+    {
+      "id": "landing-copy",
+      "version": "1.0.1",
+      "task_types": [
+        "copywriting",
+        "landing-copy"
+      ]
+    },
+    {
+      "id": "launch-post",
+      "version": "1.0.1",
+      "task_types": [
+        "launch",
+        "announcement"
+      ]
+    },
+    {
+      "id": "lead-list",
+      "version": "1.0.1",
+      "task_types": [
+        "lead-list",
+        "prospecting"
+      ]
+    },
+    {
+      "id": "message-test",
+      "version": "1.0.0",
+      "task_types": [
+        "message-test",
+        "ab-offline"
+      ]
+    },
+    {
+      "id": "outbound-sequence",
+      "version": "1.0.1",
+      "task_types": [
+        "outbound",
+        "email-sequence"
+      ]
+    },
+    {
+      "id": "seo-page",
+      "version": "1.0.1",
+      "task_types": [
+        "seo",
+        "content-page"
+      ]
+    },
+    {
+      "id": "contract-review",
+      "version": "1.1.0",
+      "task_types": [
+        "contract-review",
+        "redlines"
+      ]
+    },
+    {
+      "id": "privacy-policy-draft",
+      "version": "1.1.0",
+      "task_types": [
+        "privacy-policy",
+        "data-map"
+      ]
+    },
+    {
+      "id": "terms-draft",
+      "version": "1.0.0",
+      "task_types": [
+        "terms-of-service"
+      ]
+    },
+    {
+      "id": "expense-report",
+      "version": "1.0.0",
+      "task_types": [
+        "expense-report",
+        "receipts"
+      ]
+    },
+    {
+      "id": "investor-update",
+      "version": "1.0.0",
+      "task_types": [
+        "investor-update",
+        "board-update"
+      ]
+    },
+    {
+      "id": "invoice-reconciliation",
+      "version": "1.0.0",
+      "task_types": [
+        "reconciliation",
+        "accounts-receivable"
+      ]
+    },
+    {
+      "id": "meeting-preread",
+      "version": "1.0.0",
+      "task_types": [
+        "preread",
+        "ceremony-prep"
+      ]
+    },
+    {
+      "id": "status-update",
+      "version": "1.0.1",
+      "task_types": [
+        "status-update",
+        "weekly-pulse"
+      ]
+    },
+    {
+      "id": "vendor-comparison",
+      "version": "1.0.0",
+      "task_types": [
+        "vendor-selection",
+        "procurement"
+      ]
+    },
+    {
+      "id": "interview-kit",
+      "version": "1.0.1",
+      "task_types": [
+        "interview-kit"
+      ]
+    },
+    {
+      "id": "job-description",
+      "version": "1.0.0",
+      "task_types": [
+        "job-description",
+        "hiring"
+      ]
+    },
+    {
+      "id": "onboarding-plan",
+      "version": "1.0.0",
+      "task_types": [
+        "employee-onboarding",
+        "ramp-plan"
+      ]
+    },
+    {
+      "id": "competitive-bench",
+      "version": "1.0.0",
+      "task_types": [
+        "competitive-analysis",
+        "benchmark"
+      ]
+    },
+    {
+      "id": "interview-synthesis",
+      "version": "1.0.0",
+      "task_types": [
+        "interview-synthesis",
+        "user-research"
+      ]
+    },
+    {
+      "id": "opportunity-discovery",
+      "version": "1.0.0",
+      "task_types": [
+        "discovery",
+        "objective-proposal"
+      ]
+    },
+    {
+      "id": "prd-from-objective",
+      "version": "1.1.1",
+      "task_types": [
+        "prd",
+        "spec"
+      ]
+    },
+    {
+      "id": "pricing-research",
+      "version": "1.0.0",
+      "task_types": [
+        "pricing-research",
+        "packaging-research"
+      ]
+    },
+    {
+      "id": "accessibility-audit",
+      "version": "1.0.0",
+      "task_types": [
+        "accessibility",
+        "a11y-audit"
+      ]
+    },
+    {
+      "id": "e2e-suite",
+      "version": "1.0.0",
+      "task_types": [
+        "e2e",
+        "test-suite"
+      ]
+    },
+    {
+      "id": "eval-gate",
+      "version": "1.0.0",
+      "task_types": [
+        "eval",
+        "publish-gate"
+      ]
+    },
+    {
+      "id": "failures-to-tests",
+      "version": "1.0.0",
+      "task_types": [
+        "regression-cases",
+        "eval-cases"
+      ]
+    },
+    {
+      "id": "personas-from-reality",
+      "version": "1.0.1",
+      "task_types": [
+        "persona-generation",
+        "synthetic-users-library"
+      ]
+    },
+    {
+      "id": "production-evaluation",
+      "version": "1.0.1",
+      "task_types": [
+        "production-eval",
+        "conversation-review"
+      ]
+    },
+    {
+      "id": "recorded-walkthrough",
+      "version": "1.0.0",
+      "task_types": [
+        "walkthrough",
+        "evidence-video"
+      ]
+    },
+    {
+      "id": "synthetic-user-suite",
+      "version": "1.0.0",
+      "task_types": [
+        "synthetic-users",
+        "behavioral-test"
+      ]
+    },
+    {
+      "id": "version-simulation",
+      "version": "1.0.1",
+      "task_types": [
+        "simulation",
+        "version-compare"
+      ]
+    },
+    {
+      "id": "crm-hygiene",
+      "version": "1.0.1",
+      "task_types": [
+        "crm-hygiene",
+        "data-cleanup"
+      ]
+    },
+    {
+      "id": "deal-desk-summary",
+      "version": "1.0.0",
+      "task_types": [
+        "deal-desk",
+        "deal-review"
+      ]
+    },
+    {
+      "id": "meeting-brief",
+      "version": "1.0.0",
+      "task_types": [
+        "call-prep",
+        "meeting-brief"
+      ]
+    },
+    {
+      "id": "sales-proposal",
+      "version": "1.0.0",
+      "task_types": [
+        "proposal",
+        "quote-narrative"
+      ]
+    }
+  ]
+}
