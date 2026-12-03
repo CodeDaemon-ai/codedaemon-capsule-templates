@@ -13,13 +13,15 @@
     "src",
     "schema",
     "capsules",
-    "examples"
+    "examples",
+    "index.json"
   ],
   "engines": {
     "node": ">=20"
   },
   "scripts": {
-    "validate": "node bin/codedaemon-capsules.mjs validate capsules",
+    "validate": "node bin/codedaemon-capsules.mjs validate capsules && node scripts/build-index.mjs --check",
+    "index": "node scripts/build-index.mjs",
     "test": "node --test --test-concurrency=2 test/*.test.mjs",
     "schema:refresh": "node scripts/refresh-schema.mjs",
     "check:factory": "node scripts/check-against-factory.mjs",

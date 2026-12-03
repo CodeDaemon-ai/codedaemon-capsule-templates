@@ -1,0 +1,261 @@
+{
+  "contract": 1,
+  "templates": [
+    {
+      "id": "competitor-brief",
+      "version": "1.0.0",
+      "name": "Competitor brief",
+      "summary": "Reads public sources about one competitor and writes a sourced brief on positioning, pricing and gaps against your product.",
+      "kind": "research",
+      "family": "product",
+      "track": "gtm",
+      "shelf": "business",
+      "path": "capsules/business/competitor-brief.yaml",
+      "needs": []
+    },
+    {
+      "id": "customer-case-study",
+      "version": "1.0.0",
+      "name": "Customer case study",
+      "summary": "Writes a customer case study (situation, choice, results) from an interview, using only approved quotes and numbers the customer confirmed.",
+      "kind": "draft",
+      "family": "content",
+      "track": "gtm",
+      "shelf": "business",
+      "path": "capsules/business/customer-case-study.yaml",
+      "needs": []
+    },
+    {
+      "id": "faq-from-tickets",
+      "version": "1.0.0",
+      "name": "FAQ from support tickets",
+      "summary": "Clusters a period's support tickets by question and drafts FAQ entries for the questions asked most, with the ticket count behind each.",
+      "kind": "analyze",
+      "family": "customer-success",
+      "track": "house",
+      "shelf": "business",
+      "path": "capsules/business/faq-from-tickets.yaml",
+      "needs": []
+    },
+    {
+      "id": "investor-update-letter",
+      "version": "1.0.0",
+      "name": "Investor update letter",
+      "summary": "Drafts the monthly investor update from the month's metrics, highlights, lowlights and asks, in the house format.",
+      "kind": "draft",
+      "family": "ops-finance",
+      "track": "house",
+      "shelf": "business",
+      "path": "capsules/business/investor-update-letter.yaml",
+      "needs": [
+        "weekly-metrics-posthog"
+      ]
+    },
+    {
+      "id": "landing-hero-copy",
+      "version": "1.0.0",
+      "name": "Landing page hero copy",
+      "summary": "Writes the hero of a landing page (headline, subheadline, call to action) in three variants for one audience, with a checked outline first.",
+      "kind": "draft",
+      "family": "gtm",
+      "track": "gtm",
+      "shelf": "business",
+      "path": "capsules/business/landing-hero-copy.yaml",
+      "needs": []
+    },
+    {
+      "id": "meeting-action-items",
+      "version": "1.0.0",
+      "name": "Meeting action items",
+      "summary": "Turns a meeting transcript into decisions and action items, each with an owner and a due date, and nothing nobody said.",
+      "kind": "analyze",
+      "family": "ops-finance",
+      "track": "house",
+      "shelf": "business",
+      "path": "capsules/business/meeting-action-items.yaml",
+      "needs": []
+    },
+    {
+      "id": "newsletter-issue",
+      "version": "1.0.0",
+      "name": "Newsletter issue",
+      "summary": "Writes one issue of a company newsletter from the month's product updates and a list of industry links, picked side by side and merged.",
+      "kind": "draft",
+      "family": "content",
+      "track": "gtm",
+      "shelf": "business",
+      "path": "capsules/business/newsletter-issue.yaml",
+      "needs": []
+    },
+    {
+      "id": "release-notes-digest",
+      "version": "1.0.0",
+      "name": "Customer release notes",
+      "summary": "Turns the pull requests merged between two refs into release notes a customer reads, grouped by what they can now do.",
+      "kind": "draft",
+      "family": "content",
+      "track": "tech",
+      "shelf": "business",
+      "path": "capsules/business/release-notes-digest.yaml",
+      "needs": []
+    },
+    {
+      "id": "sales-one-pager",
+      "version": "1.0.0",
+      "name": "Sales one-pager",
+      "summary": "Writes a one-page sales sheet for one segment, positioned against a named competitor, as a slide and as text.",
+      "kind": "draft",
+      "family": "sales",
+      "track": "gtm",
+      "shelf": "business",
+      "path": "capsules/business/sales-one-pager.yaml",
+      "needs": [
+        "competitor-brief"
+      ]
+    },
+    {
+      "id": "support-reply-draft",
+      "version": "1.0.0",
+      "name": "Support reply draft",
+      "summary": "Reads a support ticket and your help center, and drafts a reply that answers it, links the right article and never promises what policy does not allow.",
+      "kind": "draft",
+      "family": "customer-success",
+      "track": "house",
+      "shelf": "business",
+      "path": "capsules/business/support-reply-draft.yaml",
+      "needs": []
+    },
+    {
+      "id": "weekly-metrics-posthog",
+      "version": "1.0.0",
+      "name": "Weekly metrics report (PostHog)",
+      "summary": "Pulls last week's product metrics from PostHog, compares them with the week before and writes a short report with the queries behind every number.",
+      "kind": "analyze",
+      "family": "data",
+      "track": "house",
+      "shelf": "business",
+      "path": "capsules/business/weekly-metrics-posthog.yaml",
+      "needs": []
+    },
+    {
+      "id": "accessibility-fix",
+      "version": "1.0.0",
+      "name": "Accessibility fix",
+      "summary": "Fixes the WCAG 2.2 AA violations of one page or component, with an automated check that fails before and passes after.",
+      "kind": "build",
+      "family": "engineering",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/accessibility-fix.yaml",
+      "needs": []
+    },
+    {
+      "id": "api-endpoint-contract",
+      "version": "1.0.0",
+      "name": "API endpoint with a contract test",
+      "summary": "Adds one API endpoint from its contract (request, responses, errors, auth), with a contract test written before the handler.",
+      "kind": "build",
+      "family": "engineering",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/api-endpoint-contract.yaml",
+      "needs": []
+    },
+    {
+      "id": "bug-fix-regression-test",
+      "version": "1.0.0",
+      "name": "Bug fix with a regression test",
+      "summary": "Reproduces a reported bug as a failing test, makes the smallest fix that turns it green, and proves the test fails without the fix.",
+      "kind": "build",
+      "family": "engineering",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/bug-fix-regression-test.yaml",
+      "needs": []
+    },
+    {
+      "id": "coverage-raise",
+      "version": "1.0.0",
+      "name": "Raise test coverage",
+      "summary": "Adds tests to one path until its coverage reaches the target, testing behaviour (not lines) and changing no production code.",
+      "kind": "build",
+      "family": "qa",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/coverage-raise.yaml",
+      "needs": []
+    },
+    {
+      "id": "dependency-bump",
+      "version": "1.0.0",
+      "name": "Dependency bump",
+      "summary": "Upgrades one dependency to a named version, reads its changelog for breaking changes, adapts the code and keeps every gate green.",
+      "kind": "build",
+      "family": "engineering",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/dependency-bump.yaml",
+      "needs": []
+    },
+    {
+      "id": "feature-flag-cleanup",
+      "version": "1.0.0",
+      "name": "Feature flag cleanup",
+      "summary": "Removes one rolled-out feature flag from the code, keeps the branch it settled on, and deletes the dead branch and its tests.",
+      "kind": "build",
+      "family": "engineering",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/feature-flag-cleanup.yaml",
+      "needs": []
+    },
+    {
+      "id": "flaky-test-fix",
+      "version": "1.0.0",
+      "name": "Flaky test fix",
+      "summary": "Reproduces a flaky test by running it many times, finds the cause (timing, order, shared state) and fixes it without retries or skips.",
+      "kind": "build",
+      "family": "qa",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/flaky-test-fix.yaml",
+      "needs": []
+    },
+    {
+      "id": "lint-rule-rollout",
+      "version": "1.0.0",
+      "name": "Lint rule rollout",
+      "summary": "Enables one lint rule as an error across the repository and fixes every violation it reports, with no inline disables.",
+      "kind": "build",
+      "family": "engineering",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/lint-rule-rollout.yaml",
+      "needs": []
+    },
+    {
+      "id": "migration-with-rollback",
+      "version": "1.0.0",
+      "name": "Database migration with rollback",
+      "summary": "Writes a schema migration and its rollback, proves both on a scratch database, and keeps the change backward compatible for the running version.",
+      "kind": "build",
+      "family": "engineering",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/migration-with-rollback.yaml",
+      "needs": []
+    },
+    {
+      "id": "performance-budget-check",
+      "version": "1.0.0",
+      "name": "Performance budget check",
+      "summary": "Builds a branch, measures bundle size and the benchmark against the project's budget, and leaves a pass or fail verdict with the numbers.",
+      "kind": "check",
+      "family": "qa",
+      "track": "tech",
+      "shelf": "code",
+      "path": "capsules/code/performance-budget-check.yaml",
+      "needs": []
+    }
+  ]
+}

@@ -57,6 +57,10 @@ further. Code templates run their gates through the commands your project declar
 `{{project.lint}}`, `{{project.typecheck}}`, `{{project.build}}`, and a few named in each file's header), so they
 assume no stack. Each file's header says what to change before you use it.
 
+[`index.json`](index.json) lists every template (id, name, summary, the templates it runs): CodeDaemon's in-product
+public shelf reads it to list and install them as drafts. After adding or renaming a template, run `npm run index`
+(`npm run validate` fails while it is stale).
+
 Trigger examples (a GitHub label, a signed webhook, a cron) are in [`examples/triggers`](examples/triggers). Triggers
 are created through the API or the CLI, not synced from files.
 
